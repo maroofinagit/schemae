@@ -689,7 +689,7 @@ export default function RoadmapClient({ roadmap }: { roadmap: Roadmap }) {
                                                                                         {checkedTasks[task.id] && (
                                                                                             <Button
                                                                                                 size="sm"
-                                                                                                className="order-2 cursor-pointer md:order-1 mt-3 md:mt-0 hover:bg-green-700 hover:border-green-700 hover:text-white transition-colors"
+                                                                                                className="order-2 cursor-pointer disabled:cursor-not-allowed md:order-1 mt-3 md:mt-0 hover:bg-green-700 hover:border-green-700 hover:text-white transition-colors"
                                                                                                 disabled={!!updatingTasks[task.id]}
                                                                                                 onClick={() => updateSingleTask(task.id)}
                                                                                             >
@@ -704,7 +704,8 @@ export default function RoadmapClient({ roadmap }: { roadmap: Roadmap }) {
                                                                                         <div className="order-1 md:order-2">
                                                                                             <Checkbox
                                                                                                 checked={!!checkedTasks[task.id]}
-                                                                                                className="cursor-pointer border-2 border-green-700 rounded-full hover:ring-2 hover:ring-offset-2 hover:ring-green-500 transition-colors"
+                                                                                                disabled={!!updatingTasks[task.id]}
+                                                                                                className="cursor-pointer border-2 disabled:cursor-not-allowed disabled:border-gray-300 border-green-700 rounded-full hover:ring-2 hover:ring-offset-2 hover:ring-green-500 transition-colors"
                                                                                                 onCheckedChange={() => handleCheckboxChange(task.id)}
                                                                                             />
                                                                                         </div>
@@ -767,6 +768,7 @@ export default function RoadmapClient({ roadmap }: { roadmap: Roadmap }) {
                                             <Checkbox
                                                 className="border-2 h-5 w-5 border-green-700 hover:ring-2 hover:ring-offset-2 hover:ring-green-500"
                                                 checked={!!checkedMilestones[m.id]}
+                                                disabled={!!loadingMilestone[m.id]}
                                                 onCheckedChange={() => handleMilestoneChange(m.id)}
                                             />
                                         )}
