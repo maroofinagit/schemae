@@ -193,6 +193,7 @@ export default function ClientExamStart({ exam }: { exam: any }) {
                 }
 
                 // Generation failed
+                // Generation failed
                 if (data.type === "error") {
                     eventSource.close();
 
@@ -200,20 +201,61 @@ export default function ClientExamStart({ exam }: { exam: any }) {
                         playError();
                     }
 
-                    toast.error(
-                        "Failed to generate roadmap. You can create one later from your dashboard.",
-                        {
-                            duration: 2000,
-                        }
-                    );
+                    // Extract the actual error details from the stream.
+                    const errorMessage =
+                        typeof data.error === "string"
+                            ? data.error
+                            : data.error?.message ??
+                            data.message ??
+                            "Unknown error";
+
+                    const status =
+                        data.status ??
+                        data.error?.status ??
+                        data.error?.code;
+
+                    const failureReason =
+                        data.failureReason ??
+                        data.error?.failureReason;
+
+                    // Log complete details for debugging.
+                    console.error("Roadmap generation failed:", {
+                        status,
+                        failureReason,
+                        errorMessage,
+                        errorData: data,
+                    });
+
+                    // Display a meaningful message to the user.
+                    let userMessage = "Failed to generate roadmap.";
+
+                    if (status === 429 || status === 503 ||
+                        failureReason === "RATE_LIMITED" ||
+                        failureReason === "MODEL_UNAVAILABLE") {
+                        userMessage =
+                            "All AI models are currently unavailable. Please try again later.";
+                    } else if (failureReason === "DATABASE_ERROR") {
+                        userMessage =
+                            "A database error occurred while generating your roadmap.";
+                    } else if (failureReason === "INVALID_ROADMAP_SCHEMA") {
+                        userMessage =
+                            "The AI generated an invalid roadmap. Please try again.";
+                    } else if (failureReason === "INVALID_AI_JSON") {
+                        userMessage =
+                            "The AI returned an invalid response. Please try again.";
+                    }
+
+                    toast.error(userMessage, {
+                        duration: 5000,
+                    });
 
                     setLoadingMessage(
-                        "Failed to generate roadmap. Redirecting to dashboard..."
+                        "Roadmap generation failed. Redirecting to dashboard..."
                     );
 
                     setTimeout(() => {
                         router.replace("/dashboard");
-                    }, 2000);
+                    }, 5000);
                 }
             };
 
