@@ -193,7 +193,6 @@ export default function ClientExamStart({ exam }: { exam: any }) {
                 }
 
                 // Generation failed
-                // Generation failed
                 if (data.type === "error") {
                     eventSource.close();
 
