@@ -6,6 +6,7 @@ import { cacheLife, cacheTag, revalidateTag, updateTag } from "next/cache";
 import { auth } from "@/app/lib/auth";
 import { headers } from "next/headers";
 import { TestAttemptSchema } from "../lib/zodSchema";
+import aimodels from "../types/aimodels";
 
 export async function getCachedTests(userExamId: number, userId: string) {
     try {
@@ -598,13 +599,7 @@ export async function getTestResult(testId: number) {
 
 const ai = new GoogleGenAI({});
 
-const MODELS = [
-    "gemini-3.7-flash",        // Primary
-    "gemini-3.6-flash",        // Strong fallback
-    "gemini-3.5-flash",        // Fallback
-    "gemini-3.5-flash-lite",   // High-quota emergency fallback
-    "gemini-2.5-flash",        // Last resort
-] as const;
+const MODELS = aimodels;
 
 enum RoadmapFailureReason {
     MODEL_UNAVAILABLE = "MODEL_UNAVAILABLE",

@@ -6,16 +6,11 @@ import { revalidatePath, revalidateTag } from "next/cache";
 import { RoadmapSchema } from "@/app/lib/zodSchema";
 import { Prisma } from "@/generated/prisma/client";
 import { NotificationType } from "@/generated/prisma/enums";
+import aimodels from "../types/aimodels";
 
 const ai = new GoogleGenAI({});
 
-const MODELS = [
-    "gemini-4-hydrogen",        // Primary
-    "gemini-3.8-flash",   // High-quota emergency fallback
-    "gemini-3.6-flash",        // Last resort
-    "gemini-3.5-flash-lite",        // Strong fallback
-    "gemini-3.1-flash-lite",        // Fallback
-] as const;
+const MODELS = aimodels;
 
 enum RoadmapFailureReason {
     MODEL_UNAVAILABLE = "MODEL_UNAVAILABLE",

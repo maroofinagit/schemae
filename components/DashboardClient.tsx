@@ -483,13 +483,9 @@ export default function DashboardAnalytics({
                 setLoadingMessage(
                     "🎯 Roadmap ready! Redirecting to your dashboard..."
                 );
+                
                 setRegenerating(false);
-
-                setTimeout(() => {
-                    router.replace(
-                        `/dashboard/roadmap/${selectedId}`
-                    );
-                }, 1000);
+                router.replace(`/dashboard/roadmap/${selectedId}`);
             }
 
             // Generation failed
