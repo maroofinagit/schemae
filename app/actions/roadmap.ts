@@ -10,11 +10,11 @@ import { NotificationType } from "@/generated/prisma/enums";
 const ai = new GoogleGenAI({});
 
 const MODELS = [
-    "gemini-3.7-flash",        // Primary
-    "gemini-3.6-flash",        // Strong fallback
-    "gemini-3.5-flash",        // Fallback
-    "gemini-3.5-flash-lite",   // High-quota emergency fallback
-    "gemini-2.5-flash",        // Last resort
+    "gemini-4-carbon",        // Primary
+    "gemini-4-argon",        // Strong fallback
+    "gemini-4-neon",        // Fallback
+    "gemini-3.8-flash",   // High-quota emergency fallback
+    "gemini-3.6-flash",        // Last resort
 ] as const;
 
 enum RoadmapFailureReason {
@@ -753,7 +753,7 @@ Do NOT
 
                             onProgress({
                                 step: "week_completed",
-                                message: `Created tasks for Week ${createdWeek.week_number} of Phase ${phaseIndex + 1}.`,
+                                message: `Created tasks for Week ${createdWeek.week_number}/${totalWeeks} of Phase ${phaseIndex + 1}/${totalPhases}.`,
                                 progress: weekProgress,
                             });
                         }
@@ -769,7 +769,7 @@ Do NOT
 
                     onProgress({
                         step: "phase_completed",
-                        message: `Created weeks and tasks for Phase ${phaseIndex + 1}.`,
+                        message: `Created weeks and tasks for Phase ${phaseIndex + 1}/${totalPhases}.`,
                         progress: phaseProgress,
                     });
 
