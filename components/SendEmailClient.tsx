@@ -91,7 +91,7 @@ export default function SendEmailClient({ email, name }: { email: string; name: 
                 <button
                     onClick={handleSend}
                     disabled={loading}
-                    className={`w-full cursor-pointer disabled:cursor-not-allowed bg-black text-white py-2 rounded hover:bg-green-700 hover:opacity-90 ${loading ? "cursor-not-allowed opacity-70 hover:opacity-70" : ""}`}
+                    className={`w-full cursor-pointer disabled:hover:bg-green-700/75 disabled:bg-green-700/75 disabled:cursor-not-allowed bg-black text-white py-2 rounded hover:bg-green-700 hover:opacity-90 `}
                 >
                     {loading ? "Sending..." : "Send Email"}
                 </button>

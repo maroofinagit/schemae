@@ -70,6 +70,7 @@ export default function SendBulkEmailPage() {
                 placeholder="Enter subject"
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
+                disabled={loading}
                 className="w-full border p-2 rounded mb-3"
             />
 
@@ -78,13 +79,14 @@ export default function SendBulkEmailPage() {
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
                 className="w-full border p-2 rounded mb-4"
+                disabled={loading}
                 rows={5}
             />
 
             <button
                 onClick={handleSend}
                 disabled={loading}
-                className={`w-full cursor-pointer bg-black text-white py-2 rounded hover:bg-green-700 hover:opacity-90 ${loading ? "cursor-not-allowed opacity-70 hover:opacity-70" : ""}`}
+                className={`w-full cursor-pointer disabled:hover:bg-green-700/75 disabled:bg-green-700/75 disabled:cursor-not-allowed bg-black text-white py-2 rounded hover:bg-green-700 hover:opacity-90`}
             >
                 {loading ? "Sending..." : "Send Email"}
             </button>
