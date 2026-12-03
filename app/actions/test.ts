@@ -2,7 +2,7 @@
 
 import { db } from "@/app/lib/db";
 import { GoogleGenAI } from "@google/genai";
-import { cacheLife, cacheTag, revalidateTag, updateTag } from "next/cache";
+import { cacheLife, cacheTag, revalidatePath, revalidateTag, updateTag } from "next/cache";
 import { auth } from "@/app/lib/auth";
 import { headers } from "next/headers";
 import { TestAttemptSchema } from "../lib/zodSchema";
@@ -644,13 +644,13 @@ export async function generateWithFallback(prompt: string, onProgress: (event: a
 
                 onProgress({
                     step: "ai_generation_started",
-                    message: `Generating roadmap (Attempt ${attempt}/2)...`,
+                    message: `Generating test (Attempt ${attempt}/2)...`,
                     progress: attemptProgress,
                 });
 
                 onProgress({
                     step: "ai_generation",
-                    message: `Generating roadmap with ${model} (Attempt ${attempt}/2)...`,
+                    message: `Generating test with ${model} (Attempt ${attempt}/2)...`,
                     progress: attemptProgress,
                 });
 
@@ -666,7 +666,7 @@ export async function generateWithFallback(prompt: string, onProgress: (event: a
 
                 onProgress({
                     step: "ai_generation_success",
-                    message: `Roadmap generated successfully with ${model} (Attempt ${attempt}/2)`,
+                    message: `test generated successfully with ${model} (Attempt ${attempt}/2)`,
                     progress: 35,
                 });
 
@@ -1590,6 +1590,7 @@ Return ONLY this JSON array:
         revalidateTag(`todaysTasks-${test.userExam.user_id}`, { expire: 0 });
         revalidateTag(`userExam-${test.userExam.id}`, { expire: 0 });
         revalidateTag(`roadmap-${test.userExam.id}-user-${test.userExam.user_id}`, { expire: 0 });
+        revalidatePath(`/user-exam/${test.userExam.id}/tests`);
 
         onProgress({
             step: "completed",
@@ -1818,6 +1819,7 @@ export async function submitTest(
         updateTag(`todaysTasks-${test.userExam.user.id}`);
         updateTag(`userExam-${test.userExam.id}`);
         updateTag(`roadmap-${test.userExam.id}-user-${test.userExam.user.id}`);
+        revalidatePath(`/user-exam/${test.userExam.id}/tests`);
 
         return {
             success: true,
