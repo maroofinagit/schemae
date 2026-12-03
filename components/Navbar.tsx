@@ -10,12 +10,17 @@ export default async function Navbar() {
     const data = await auth.api.getSession({ headers: await headers() });
 
     if (!data?.session) {
-        return <NavbarClient isAdmin={false} notifications={0} />;
+        return <NavbarClient isAdmin={false} notifications={0} initialUser={null} />;
     }
     
 
     const notfications = await countUnreadNotifications(data.user.id);
 
+    const initialUser = {
+        name: data.user.name || "User",
+        email: data.user.email || "",
+        image: data.user.image || "/avatar.png",
+    };
 
-    return <NavbarClient isAdmin={admin} notifications={notfications} />;
+    return <NavbarClient isAdmin={admin} notifications={notfications} initialUser={initialUser} />;
 }

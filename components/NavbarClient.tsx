@@ -38,9 +38,14 @@ const montserrat = Montserrat({
 type NavbarClientProps = {
     isAdmin: boolean;
     notifications: number;
+    initialUser?: {
+        name: string;
+        email: string;
+        image: string;
+    } | null;
 };
 
-export default function NavbarClient({ isAdmin, notifications }: NavbarClientProps) {
+export default function NavbarClient({ isAdmin, notifications, initialUser }: NavbarClientProps) {
 
     const dropdownContainer = {
         hidden: {},
@@ -84,7 +89,7 @@ export default function NavbarClient({ isAdmin, notifications }: NavbarClientPro
     const router = useRouter();
     const pathname = usePathname();
     const [isLoggedIn, setIsLoggedIn] = useState(false);
-    const [user, setUser] = useState<{ name: string; email: string; image: string, notifications: number } | null>(null);
+    const [user, setUser] = useState<{ name: string; email: string; image: string, notifications: number } | null>(initialUser ? { ...initialUser, notifications } : null);
     const [sheetOpen, setSheetOpen] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
 
@@ -103,7 +108,10 @@ export default function NavbarClient({ isAdmin, notifications }: NavbarClientPro
                         notifications: notifications || 0,
                     });
 
-                } else setIsLoggedIn(false);
+                } else {
+                    setIsLoggedIn(false);
+                    setUser(null);
+                }
             } catch (err) {
                 console.error("Session error:", err);
             }
@@ -115,6 +123,7 @@ export default function NavbarClient({ isAdmin, notifications }: NavbarClientPro
     const handleLogout = async () => {
         await authClient.signOut();
         setIsLoggedIn(false);
+        setUser(null);
         sessionStorage.removeItem("show-login-toast");
         setSheetOpen(false);
         toast.success("Logged out successfully.", { duration: 1500 });
