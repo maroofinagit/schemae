@@ -3,9 +3,9 @@
 import { format } from "date-fns";
 import ProfileImageUploader from "@/components/ProfilePicUpdater";
 import { useEffect, useState } from "react";
-import { CheckCircle2, ChevronUp, ShieldCheck } from "lucide-react";
+import { CheckCircle2, ChevronUp, ShieldCheck, X } from "lucide-react";
 import { Button } from "./ui/button";
-import { markNotificationAsRead, ProfileUserType } from "@/app/actions/action";
+import { dismissNotification, markNotificationAsRead, ProfileUserType } from "@/app/actions/action";
 import { toast } from "sonner";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -82,6 +82,41 @@ export default function ProfilePage({ user }: { user: ProfileUserType }) {
             toast.error("Failed to mark notification as read");
         }
     }
+
+    const handleDismissNotification = async (id: number) => {
+        try {
+            const promise = dismissNotification(id).then((result) => {
+                if (!result.success) {
+                    throw new Error(
+                        result.message || "Failed to dismiss notification"
+                    );
+                }
+
+                return result;
+            });
+
+            toast.promise(promise, {
+                loading: "Dismissing notification...",
+                success: "Notification dismissed",
+                error: (error) =>
+                    error.message || "Failed to dismiss notification",
+            });
+
+            setNotifications((prev: any) =>
+                prev.filter((n: any) => n.id !== id)
+            );
+
+            if (soundEnabled) {
+                playNotification();
+            }
+        } catch (error) {
+            console.error("Error dismissing notification:", error);
+
+            if (soundEnabled) {
+                playError();
+            }
+        }
+    };
 
     return (
         <div className="max-w-5xl mx-auto py-12 px-8 md:px-0 mt-24">
@@ -346,24 +381,35 @@ export default function ProfilePage({ user }: { user: ProfileUserType }) {
 
                                         <div className="flex items-center">
                                             {n.is_read ? (
-                                                <div className="flex items-center gap-2 text-green-600">
-                                                    <CheckCircle2 className="size-5 md:size-6" />
-                                                    <span className="hidden md:block text-sm font-medium">
-                                                        Read
-                                                    </span>
-                                                </div>
+                                                <>
+                                                    <div className="flex items-center gap-2 text-green-600">
+                                                        <CheckCircle2 className="size-5 md:size-6" />
+                                                        <span className="hidden md:block text-sm font-medium">
+                                                            Read
+                                                        </span>
+                                                    </div>
+
+                                                    <Button
+                                                        size="icon"
+                                                        variant="ghost"
+                                                        className="size-8 text-slate-800 hover:text-red-600 hover:bg-red-100 cursor-pointer rounded-full"
+                                                        onClick={() => handleDismissNotification(n.id)}
+                                                        title="Dismiss notification"
+                                                    >
+                                                        <X className="size-4" />
+                                                    </Button>
+                                                </>
                                             ) : (
                                                 <Button
                                                     size="sm"
                                                     variant="outline"
-                                                    className="cursor-pointer hover:bg-blue-600 hover:text-white"
-                                                    onClick={() =>
-                                                        handleNotification(n.id)
-                                                    }
+                                                    className="cursor-pointer text-xs md:text-sm hover:bg-blue-600 hover:text-white"
+                                                    onClick={() => handleNotification(n.id)}
                                                 >
                                                     Mark as Read
                                                 </Button>
                                             )}
+
                                         </div>
                                     </div>
                                 </motion.div>
@@ -421,26 +467,37 @@ export default function ProfilePage({ user }: { user: ProfileUserType }) {
                                                 </p>
                                             </div>
 
-                                            <div className="flex items-center">
+                                            <div className="flex items-center gap-x-2">
                                                 {n.is_read ? (
-                                                    <div className="flex items-center gap-2 text-green-600">
-                                                        <CheckCircle2 className="size-5 md:size-6" />
-                                                        <span className="hidden md:block text-sm font-medium">
-                                                            Read
-                                                        </span>
-                                                    </div>
+                                                    <>
+                                                        <div className="flex items-center gap-2 text-green-600">
+                                                            <CheckCircle2 className="size-5 md:size-6" />
+                                                            <span className="hidden md:block text-sm font-medium">
+                                                                Read
+                                                            </span>
+                                                        </div>
+
+                                                        <Button
+                                                            size="icon"
+                                                            variant="ghost"
+                                                            className="size-8 text-slate-400 hover:text-red-600 hover:bg-red-100 cursor-pointer rounded-full"
+                                                            onClick={() => handleDismissNotification(n.id)}
+                                                            title="Dismiss notification"
+                                                        >
+                                                            <X className="size-4" />
+                                                        </Button>
+                                                    </>
                                                 ) : (
                                                     <Button
                                                         size="sm"
                                                         variant="outline"
-                                                        className="cursor-pointer hover:bg-blue-600 hover:text-white"
-                                                        onClick={() =>
-                                                            handleNotification(n.id)
-                                                        }
+                                                        className="cursor-pointer text-xs md:text-sm hover:bg-blue-600 hover:text-white"
+                                                        onClick={() => handleNotification(n.id)}
                                                     >
                                                         Mark as Read
                                                     </Button>
                                                 )}
+
                                             </div>
                                         </div>
                                     </motion.div>

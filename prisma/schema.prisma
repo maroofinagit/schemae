@@ -286,6 +286,7 @@ model Notification {
   message      String
   is_read      Boolean   @default(false)
   created_at   DateTime  @default(now())
+  dismissed_at  DateTime?
   type         NotificationType? 
   user         User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
   roadmap      Roadmap?  @relation(fields: [roadmap_id], references: [id], onDelete: Cascade)

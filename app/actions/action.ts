@@ -1304,6 +1304,9 @@ export async function getProfileData(userId: string) {
                 },
 
                 notifications: {
+                    where: {
+                        dismissed_at: null,
+                    },
                     orderBy: {
                         created_at: "desc",
                     },
@@ -1388,6 +1391,7 @@ export async function countUnreadNotifications(userId: string) {
             where: {
                 user_id: userId,
                 is_read: false,
+                dismissed_at: null,
             },
         });
 
@@ -1395,6 +1399,42 @@ export async function countUnreadNotifications(userId: string) {
     } catch (error) {
         console.error("❌ Error counting unread notifications:", error);
         return 0;
+    }
+}
+
+export async function dismissNotification(notificationId: number) {
+    try {
+        const session = await auth.api.getSession({
+            headers: await headers(),
+        });
+
+        if (!session?.session) {
+            return { success: false, message: "Unauthorized" };
+        }
+
+        const userId = session.session.userId;
+
+        await db.notification.update({
+            where: {
+                id: notificationId,
+                user_id: userId,
+                is_read: true,
+                dismissed_at: null,
+            },
+            data: {
+                dismissed_at: new Date(),
+            },
+        });
+
+        updateTag(`profileData-${userId}`);
+        updateTag(`notifications-${userId}`);
+        revalidatePath("/profile");
+
+        return { success: true };
+
+    } catch (error) {
+        console.error("Error dismissing notification:", error);
+        return { success: false };
     }
 }
 

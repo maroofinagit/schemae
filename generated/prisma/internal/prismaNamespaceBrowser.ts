@@ -333,6 +333,7 @@ export const NotificationScalarFieldEnum = {
   message: 'message',
   is_read: 'is_read',
   created_at: 'created_at',
+  dismissed_at: 'dismissed_at',
   type: 'type'
 } as const
 
