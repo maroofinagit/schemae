@@ -1,11 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
     CalendarDays,
     CheckCircle2,
     Clock3,
     Flame,
+    Loader2,
 } from "lucide-react";
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -237,7 +238,9 @@ export default function TodaysClient({ todaysTasks }: { todaysTasks: any[] }) {
     }, [tasks]);
 
     const [checkedTasks, setCheckedTasks] = useState<Record<number, boolean>>({});
-    const [updatingTasks, setUpdatingTasks] = useState<Record<number, boolean>>({});
+    const [updatingTaskId, setUpdatingTaskId] = useState<number | null>(null);
+    const updateLock = useRef(false);
+    const isUpdatingTask = updatingTaskId !== null;
 
     const handleCheckboxChange = (taskId: number) => {
         setCheckedTasks((prev) => ({
@@ -247,37 +250,30 @@ export default function TodaysClient({ todaysTasks }: { todaysTasks: any[] }) {
     };
 
     const updateSingleTask = async (taskId: number) => {
+        // Prevent multiple tasks from being submitted at the same time.
+        if (updateLock.current) return;
+
+        updateLock.current = true;
+        setUpdatingTaskId(taskId);
 
         const prevTasks = tasks;
 
         try {
-
-            setUpdatingTasks((prev) => ({
-                ...prev,
-                [taskId]: true,
-            }));
-
             setTasks((prev) =>
                 prev.map((task) =>
                     task.id === taskId
-                        ? {
-                            ...task,
-                            is_completed: true,
-                        }
+                        ? { ...task, is_completed: true }
                         : task
                 )
             );
 
             const res = await completeRoadmapTask(taskId, userExamId, id);
-
             if (!res.success) throw new Error("Failed to update task");
 
-            if (soundEnabled) {
-                playNotification();
-            }
+            if (soundEnabled) playNotification();
             toast.success("Task completed!");
 
-            if (res.notifications && res.notifications.length > 0) {
+            if (res.notifications?.length) {
                 res.notifications.forEach((notification, index) => {
                     setTimeout(() => {
                         playNotification();
@@ -285,31 +281,22 @@ export default function TodaysClient({ todaysTasks }: { todaysTasks: any[] }) {
                     }, (index + 1) * 3000);
                 });
             }
-
         } catch (err) {
-
             console.log(err);
-            if (soundEnabled) {
-                playError();
-            }
+            if (soundEnabled) playError();
             toast.error("Something went wrong.");
             setTasks(prevTasks);
-            setCheckedTasks((prev) => ({
-                ...prev,
-                [taskId]: false,
-            }));
-            setUpdatingTasks((prev) => ({
-                ...prev,
-                [taskId]: false,
-            }));
-
+            setCheckedTasks((prev) => ({ ...prev, [taskId]: false }));
+        } finally {
+            updateLock.current = false;
+            setUpdatingTaskId(null);
         }
     };
 
     return (
         <section>
 
-            <div className="md:block hidden min-h-screen space-y-6 pb-12 max-w-7xl mx-auto md:pt-36 pt-20 px-12">
+            <div className="relative md:block hidden min-h-screen space-y-6 pb-12 max-w-7xl mx-auto md:pt-36 pt-20 px-12">
                 {/* Hero */}
                 <div className="space-y-2">
                     <div className="flex gap-2 flex-col">
@@ -505,16 +492,24 @@ export default function TodaysClient({ todaysTasks }: { todaysTasks: any[] }) {
                                                                                 size="sm"
                                                                                 className="order-2 cursor-pointer md:order-1 mt-3 md:mt-0 hover:bg-green-700 hover:border-green-700 hover:text-white transition-colors"
 
-                                                                                disabled={updatingTasks[task.id]}
+                                                                                disabled={isUpdatingTask}
                                                                                 onClick={() => updateSingleTask(task.id)}
                                                                             >
-                                                                                Mark Done
+                                                                                {updatingTaskId === task.id ? (
+                                                                                    <span className="inline-flex items-center gap-2">
+                                                                                        <Loader2 className="h-4 w-4 animate-spin" />
+                                                                                        Completing...
+                                                                                    </span>
+                                                                                ) : (
+                                                                                    "Mark Done"
+                                                                                )}
                                                                             </Button>
                                                                         </motion.div>
                                                                     )}
                                                                 </AnimatePresence>
                                                                 <Checkbox
                                                                     checked={!!checkedTasks[task.id]}
+                                                                disabled={isUpdatingTask}
                                                                     className="cursor-pointer rounded-full border-2 border-green-700 transition-all hover:ring-4 hover:ring-green-500/20"
                                                                     onCheckedChange={() =>
                                                                         handleCheckboxChange(task.id)
@@ -658,16 +653,24 @@ export default function TodaysClient({ todaysTasks }: { todaysTasks: any[] }) {
                                                                                 size="sm"
                                                                                 className="order-2 cursor-pointer md:order-1 mt-3 md:mt-0 hover:bg-green-700 hover:border-green-700 hover:text-white transition-colors"
 
-                                                                                disabled={updatingTasks[task.id]}
+                                                                                disabled={isUpdatingTask}
                                                                                 onClick={() => updateSingleTask(task.id)}
                                                                             >
-                                                                                Mark Done
+                                                                                {updatingTaskId === task.id ? (
+                                                                                    <span className="inline-flex items-center gap-2">
+                                                                                        <Loader2 className="h-4 w-4 animate-spin" />
+                                                                                        Completing...
+                                                                                    </span>
+                                                                                ) : (
+                                                                                    "Mark Done"
+                                                                                )}
                                                                             </Button>
                                                                         </motion.div>
                                                                     )}
                                                                 </AnimatePresence>
                                                                 <Checkbox
                                                                     checked={!!checkedTasks[task.id]}
+                                                                disabled={isUpdatingTask}
                                                                     className="cursor-pointer rounded-full border-2 border-green-700 transition-all hover:ring-4 hover:ring-green-500/20"
                                                                     onCheckedChange={() =>
                                                                         handleCheckboxChange(task.id)
@@ -826,16 +829,24 @@ export default function TodaysClient({ todaysTasks }: { todaysTasks: any[] }) {
                                                                             size="sm"
                                                                             className="order-2 cursor-pointer md:order-1 mt-3 md:mt-0 hover:bg-green-700 hover:border-green-700 hover:text-white transition-colors"
 
-                                                                            disabled={updatingTasks[task.id]}
+                                                                            disabled={isUpdatingTask}
                                                                             onClick={() => updateSingleTask(task.id)}
                                                                         >
-                                                                            Mark Done
-                                                                        </Button>
+                                                                                {updatingTaskId === task.id ? (
+                                                                                    <span className="inline-flex items-center gap-2">
+                                                                                        <Loader2 className="h-4 w-4 animate-spin" />
+                                                                                        Completing...
+                                                                                    </span>
+                                                                                ) : (
+                                                                                    "Mark Done"
+                                                                                )}
+                                                                            </Button>
                                                                     </motion.div>
                                                                 )}
                                                             </AnimatePresence>
                                                             <Checkbox
                                                                 checked={!!checkedTasks[task.id]}
+                                                                disabled={isUpdatingTask}
                                                                 className="cursor-pointer rounded-full border-2 border-green-700 transition-all hover:ring-4 hover:ring-green-500/20"
                                                                 onCheckedChange={() =>
                                                                     handleCheckboxChange(task.id)
@@ -866,6 +877,24 @@ export default function TodaysClient({ todaysTasks }: { todaysTasks: any[] }) {
                         </CardContent>
 
                     </Card>
+                )}
+                {isUpdatingTask && (
+                    <div className="absolute inset-0 z-[60] flex items-center justify-center rounded-2xl bg-background/60 backdrop-blur-[2px]">
+                        <div className="flex min-w-[280px] flex-col items-center gap-4 rounded-2xl border border-green-100 bg-white/95 px-9 py-8 shadow-2xl shadow-green-900/10">
+                            <div className="relative flex h-14 w-14 items-center justify-center rounded-full bg-green-50">
+                                <div className="absolute inset-0 rounded-full border-2 border-green-100" />
+                                <Loader2 className="h-7 w-7 animate-spin text-green-700" />
+                            </div>
+                            <div className="space-y-1.5 text-center">
+                                <p className="text-base font-semibold tracking-tight text-gray-900">Completing your task</p>
+                                <p className="text-sm leading-relaxed text-gray-500">We're saving your progress and updating your dashboard.</p>
+                            </div>
+                            <div className="h-1 w-24 overflow-hidden rounded-full bg-green-100">
+                                <div className="h-full w-1/2 animate-pulse rounded-full bg-green-600" />
+                            </div>
+                            <span className="text-[11px] font-medium uppercase tracking-[0.15em] text-green-700/70">Please wait</span>
+                        </div>
+                    </div>
                 )}
             </div>
 
