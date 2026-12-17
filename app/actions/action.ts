@@ -620,6 +620,21 @@ export async function completeRoadmapTask(taskId: number, user_exam_id: number, 
 
         const transaction = await db.$transaction(async (tx) => {
 
+            const taskCheck = await tx.roadmapTask.findUnique({
+                where: { id: taskId },
+                select: {
+                    is_completed: true,
+                },
+            });
+
+            if (!taskCheck) {
+                throw new Error("Task not found.");
+            }
+
+            if (taskCheck.is_completed) {
+                throw new Error("Task is already completed.");
+            }
+
             // 1️⃣ Mark task as completed and fetch hierarchy
             const task = await tx.roadmapTask.update({
                 where: { id: taskId },
@@ -786,47 +801,54 @@ export async function completeRoadmapTask(taskId: number, user_exam_id: number, 
 
         const notifications: string[] = [];
 
-        if (weekProgress === 100) {
-            const weekTestNotification = await db.notification.create({
-                data: {
-                    user_id: userId,
-                    roadmap_id: roadmapId,
-                    user_exam_id: userExamId,
-                    message: `Test for Week ${weekNumber} of ${userExamName} is been unlocked !`,
-                    type: NotificationType.TEST,
-                },
-            });
-            notifications.push(weekTestNotification.message);
-            console.log(`✅ Week completed for taskId: ${taskId}, weekProgress: ${weekProgress}%`);
+        try {
+
+            if (weekProgress === 100) {
+                const weekTestNotification = await db.notification.create({
+                    data: {
+                        user_id: userId,
+                        roadmap_id: roadmapId,
+                        user_exam_id: userExamId,
+                        message: `Test for Week ${weekNumber} of ${userExamName} is been unlocked !`,
+                        type: NotificationType.TEST,
+                    },
+                });
+                notifications.push(weekTestNotification.message);
+                console.log(`✅ Week completed for taskId: ${taskId}, weekProgress: ${weekProgress}%`);
+            }
+
+            if (phaseProgress === 100) {
+                const phaseTestNotification = await db.notification.create({
+                    data: {
+                        user_id: userId,
+                        roadmap_id: roadmapId,
+                        user_exam_id: userExamId,
+                        message: `Test for Phase ${phaseName} of ${userExamName} is been unlocked !`,
+                        type: NotificationType.TEST,
+                    },
+                });
+                notifications.push(phaseTestNotification.message);
+                console.log(`✅ Phase completed for taskId: ${taskId}, phaseProgress: ${phaseProgress}%`);
+            }
+
+            if (roadmapProgress === 100) {
+                const finalTestNotification = await db.notification.create({
+                    data: {
+                        user_id: userId,
+                        roadmap_id: roadmapId,
+                        user_exam_id: userExamId,
+                        message: `Final tests for ${userExamName} is been unlocked !`,
+                        type: NotificationType.TEST,
+                    },
+                });
+                notifications.push(finalTestNotification.message);
+                console.log(`✅ Roadmap completed for taskId: ${taskId}, roadmapProgress: ${roadmapProgress}%`);
+            }
+
+        } catch (notificationError) {
+            console.error("❌ Error creating notifications:", notificationError);
         }
 
-        if (phaseProgress === 100) {
-            const phaseTestNotification = await db.notification.create({
-                data: {
-                    user_id: userId,
-                    roadmap_id: roadmapId,
-                    user_exam_id: userExamId,
-                    message: `Test for Phase ${phaseName} of ${userExamName} is been unlocked !`,
-                    type: NotificationType.TEST,
-                },
-            });
-            notifications.push(phaseTestNotification.message);
-            console.log(`✅ Phase completed for taskId: ${taskId}, phaseProgress: ${phaseProgress}%`);
-        }
-
-        if (roadmapProgress === 100) {
-            const finalTestNotification = await db.notification.create({
-                data: {
-                    user_id: userId,
-                    roadmap_id: roadmapId,
-                    user_exam_id: userExamId,
-                    message: `Final tests for ${userExamName} is been unlocked !`,
-                    type: NotificationType.TEST,
-                },
-            });
-            notifications.push(finalTestNotification.message);
-            console.log(`✅ Roadmap completed for taskId: ${taskId}, roadmapProgress: ${roadmapProgress}%`);
-        }
 
         updateTag(`roadmap-${user_exam_id}-user-${userId}`); // Invalidate the cache for the specific roadmap
         updateTag(`userExams-${userId}`); // Invalidate the cache for the specific user exam

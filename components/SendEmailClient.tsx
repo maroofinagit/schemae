@@ -24,7 +24,7 @@ export default function SendEmailClient({ email, name }: { email: string; name: 
         }
 
         generatePreview();
-    }, [body, subject,]);
+    }, [body, subject]);
 
     const handleSend = async () => {
         if (!body) {
