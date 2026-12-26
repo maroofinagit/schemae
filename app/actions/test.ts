@@ -779,6 +779,12 @@ export async function generateTestAttempt(testId: number, onProgress: (event: an
                 userExam: {
                     include: {
                         exam: true,
+                        roadmap: {
+                            select: {
+                                progress: true,
+                            },
+
+                        },
                         user: {
                             select: {
                                 id: true,
@@ -838,6 +844,28 @@ export async function generateTestAttempt(testId: number, onProgress: (event: an
             return {
                 success: false,
                 message: "Test already generated",
+            };
+        }
+
+        // check if the test is locked due to incomplete roadmap work
+        const isLocked = (() => {
+            if (test.type === "WEEKLY" && test.week) {
+                const isWeekCompleted = test.week.tasks.every((task) => task.is_completed);
+                return !isWeekCompleted;
+            } else if (test.type === "PHASE" && test.phase) {
+                const isPhaseCompleted = test.phase.weeks.every((week) => week.tasks.every((task) => task.is_completed));
+                return !isPhaseCompleted;
+            } else if (test.type === "FINAL") {
+                const isRoadmapCompleted = test.userExam.roadmap?.progress === 100
+                return !isRoadmapCompleted;
+            }
+            return false;
+        })();
+
+        if (isLocked) {
+            return {
+                success: false,
+                message: "Test is locked due to incomplete roadmap work",
             };
         }
 
@@ -1689,8 +1717,8 @@ Return ONLY this JSON array:
         } else if (status === 429) {
             failureReason = RoadmapFailureReason.RATE_LIMITED;
         } else if ([500, 503].includes(status)) {
-            failureReason = RoadmapFailureReason.MODEL_UNAVAILABLE; 
-        } else if(status === 504) {
+            failureReason = RoadmapFailureReason.MODEL_UNAVAILABLE;
+        } else if (status === 504) {
             failureReason = RoadmapFailureReason.MODEL_TIMEOUT;
         } else if (
             err.name === "PrismaClientKnownRequestError" ||

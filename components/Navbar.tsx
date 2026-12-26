@@ -8,19 +8,18 @@ import { countUnreadNotifications } from "@/app/actions/action";
 export default async function Navbar() {
     const admin = await isAdmin(); // uses headers()
     const data = await auth.api.getSession({ headers: await headers() });
-
-    if (!data?.session) {
-        return <NavbarClient isAdmin={false} notifications={0} initialUser={null} />;
-    }
     
-
-    const notfications = await countUnreadNotifications(data.user.id);
-
+    if (!data?.session) {
+        return <NavbarClient isAdmin={false} initialUser={null} unreadNotifications={0} />;
+    }
+    const unreadNotifications = await countUnreadNotifications(data.session.userId);
+    
     const initialUser = {
         name: data.user.name || "User",
         email: data.user.email || "",
         image: data.user.image || "/avatar.png",
+        notifications: unreadNotifications,
     };
 
-    return <NavbarClient isAdmin={admin} notifications={notfications} initialUser={initialUser} />;
+    return <NavbarClient isAdmin={admin} initialUser={initialUser} unreadNotifications={unreadNotifications} />;
 }

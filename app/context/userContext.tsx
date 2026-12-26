@@ -12,7 +12,6 @@ type UserContextType = {
     name: string | null;
     email: string | null;
     soundEnabled: boolean;
-
     setSoundEnabled: (enabled: boolean) => void;
 };
 

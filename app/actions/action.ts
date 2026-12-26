@@ -1279,6 +1279,11 @@ export async function getCurrentUser(userId: string) {
             },
         });
 
+        if (!user) {
+            console.error("❌ User not found for ID:", userId);
+            return null;
+        }
+
         return user;
     } catch (error) {
         console.error("❌ Error fetching current user:", error);
@@ -1453,6 +1458,7 @@ export async function dismissNotification(notificationId: number) {
         updateTag(`profileData-${userId}`);
         updateTag(`notifications-${userId}`);
         revalidatePath("/profile");
+        revalidatePath("/");
 
         return { success: true };
 

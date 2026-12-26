@@ -29,6 +29,7 @@ import { toast } from "sonner";
 import Image from "next/image";
 import { Montserrat } from "next/font/google";
 import { motion } from "framer-motion";
+import { useNotificationStore } from "@/app/store/notificationStore";
 
 const montserrat = Montserrat({
     subsets: ["latin"],
@@ -37,7 +38,7 @@ const montserrat = Montserrat({
 
 type NavbarClientProps = {
     isAdmin: boolean;
-    notifications: number;
+    unreadNotifications: number;
     initialUser?: {
         name: string;
         email: string;
@@ -45,7 +46,16 @@ type NavbarClientProps = {
     } | null;
 };
 
-export default function NavbarClient({ isAdmin, notifications, initialUser }: NavbarClientProps) {
+export default function NavbarClient({ isAdmin, unreadNotifications, initialUser }: NavbarClientProps) {
+
+    const {
+        unreadNotificationsCount,
+        setUnreadNotificationsCount,
+    } = useNotificationStore();
+
+    useEffect(() => {
+        setUnreadNotificationsCount(unreadNotifications);
+    }, [unreadNotifications, setUnreadNotificationsCount]);
 
     const dropdownContainer = {
         hidden: {},
@@ -89,7 +99,12 @@ export default function NavbarClient({ isAdmin, notifications, initialUser }: Na
     const router = useRouter();
     const pathname = usePathname();
     const [isLoggedIn, setIsLoggedIn] = useState(false);
-    const [user, setUser] = useState<{ name: string; email: string; image: string, notifications: number } | null>(initialUser ? { ...initialUser, notifications } : null);
+    const [user, setUser] = useState<{ name: string; email: string; image: string } | null>(initialUser ? {
+        name: initialUser.name,
+        email: initialUser.email,
+        image: initialUser.image,
+    } : null);
+
     const [sheetOpen, setSheetOpen] = useState(false);
     const [menuOpen, setMenuOpen] = useState(false);
 
@@ -105,7 +120,6 @@ export default function NavbarClient({ isAdmin, notifications, initialUser }: Na
                         name: data.user.name || "User",
                         email: data.user.email || "",
                         image: data.user.image || "/avatar.png",
-                        notifications: notifications || 0,
                     });
 
                 } else {
@@ -581,7 +595,7 @@ export default function NavbarClient({ isAdmin, notifications, initialUser }: Na
 
                                                 </Avatar>
 
-                                                {(user?.notifications ?? 0) > 0 && (
+                                                {(unreadNotificationsCount ?? 0) > 0 && (
                                                     <span className="absolute -top-1 -right-1 h-3 aspect-square rounded-full bg-red-500 border-2 border-white" />
                                                 )}
 
@@ -699,9 +713,9 @@ export default function NavbarClient({ isAdmin, notifications, initialUser }: Na
                                                                 <User className="h-4 w-4" />
                                                                 Profile
                                                             </Link>
-                                                            {(user?.notifications ?? 0) > 0 && (
+                                                            {(unreadNotificationsCount ?? 0) > 0 && (
                                                                 <span className="absolute right-1 h-5 w-5 flex items-center justify-center rounded-full bg-red-600 text-xs font-bold text-white border-2">
-                                                                    {user?.notifications}
+                                                                    {unreadNotificationsCount}
                                                                 </span>
                                                             )}
                                                         </motion.div>

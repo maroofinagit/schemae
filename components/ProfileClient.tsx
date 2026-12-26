@@ -21,6 +21,7 @@ import {
     Megaphone,
     BellRing,
 } from "lucide-react";
+import { useNotificationStore } from "@/app/store/notificationStore";
 
 const notificationIcons = {
     ROADMAP: Map,
@@ -38,6 +39,9 @@ export default function ProfilePage({ user }: { user: ProfileUserType }) {
     const [showAllNotifications, setShowAllNotifications] = useState(false);
     const [isReadingNotification, setIsReadingNotification] = useState(false);
     const [selectedNotification, setSelectedNotification] = useState<number | null>(null);
+    const {
+        decrementUnreadNotificationsCount,
+    } = useNotificationStore();
 
     const getNotificationIcon = (type: string | null) => {
         if (!type) return BellRing;
@@ -67,18 +71,22 @@ export default function ProfilePage({ user }: { user: ProfileUserType }) {
         try {
             setIsReadingNotification(true);
             setSelectedNotification(id);
-            // const result = await markNotificationAsRead(id);
-            // if (!result.success) {
-            //     throw new Error("Failed to mark notification as read");
-            // }
-            await new Promise((resolve) => setTimeout(resolve, 10000));
+            const result = await markNotificationAsRead(id);
+            if (!result.success) {
+                throw new Error("Failed to mark notification as read");
+            }
             setNotifications((prev: any) =>
                 prev.map((n: any) => (n.id === id ? { ...n, is_read: true } : n))
             );
+
+            decrementUnreadNotificationsCount();
+
             if (soundEnabled) {
                 playNotification();
             }
-            toast.success("Notification marked as read");
+            toast.success("Notification marked as read", {
+                duration: 1500,
+            });
         } catch (error) {
             console.error("Error marking notification as read:", error);
             if (soundEnabled) {
@@ -109,11 +117,14 @@ export default function ProfilePage({ user }: { user: ProfileUserType }) {
                 success: "Notification dismissed",
                 error: (error) =>
                     error.message || "Failed to dismiss notification",
+                duration: 1500,
             });
 
             setNotifications((prev: any) =>
                 prev.filter((n: any) => n.id !== id)
             );
+
+            decrementUnreadNotificationsCount();
 
             if (soundEnabled) {
                 playNotification();

@@ -154,6 +154,10 @@ export default function TodaysClient({ todaysTasks }: { todaysTasks: any[] }) {
         return Array.from(groups.values());
     }, [tasks]);
 
+    const isTodaysTastksCompleted = useMemo(() => {
+        return groupedTasks.every((group) => group.tasks.every((task) => task.is_completed)) && groupedTasks.length > 0;
+    }, [tasks]);
+
     const overdueTasks = useMemo(() => {
 
         const groups = new Map<
@@ -399,9 +403,22 @@ export default function TodaysClient({ todaysTasks }: { todaysTasks: any[] }) {
                         <div className="flex flex-col gap-2">
                             <h2 className="text-2xl font-bold text-blue-700">Today's Focus</h2>
 
-                            <p className="text-muted-foreground">
-                                Complete today's planned tasks across all your active exams.
-                            </p>
+                            {isTodaysTastksCompleted ? (
+
+                                <div className="col-span-2 flex items-center gap-2 rounded-lg px-4 py-3 w-fit">
+                                    <CheckCircle2 className="h-4 w-4 shrink-0 text-green-600 dark:text-green-500" />
+
+                                    <p className="text-sm font-medium text-green-700 dark:text-green-400">
+                                        All tasks completed for today, Great job!
+                                    </p>
+
+                                </div>
+
+                            ) : (
+                                <p className="text-muted-foreground">
+                                    Complete today's planned tasks across all your active exams.
+                                </p>
+                            )}
                         </div>
 
                         {groupedTasks.length === 0 ? (
@@ -420,6 +437,7 @@ export default function TodaysClient({ todaysTasks }: { todaysTasks: any[] }) {
                             </Card>
                         ) : (
                             <div className="space-y-6 mt-8 grid gap-6 md:grid-cols-2">
+
                                 {groupedTasks.map((group) => (
                                     <motion.div
                                         key={group.examId}
@@ -902,7 +920,7 @@ export default function TodaysClient({ todaysTasks }: { todaysTasks: any[] }) {
                     </span>
                 </div>
 
-            </section>
+            </section >
         </>
     );
 }
