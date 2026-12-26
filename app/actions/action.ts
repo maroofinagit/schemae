@@ -415,6 +415,9 @@ export async function getDashboardUser(userId: string) {
                 name: true,
                 image: true,
                 exams: {
+                    orderBy: {
+                        id: "asc",
+                    },
                     select: {
                         id: true,
                         progress_percent: true,
@@ -429,7 +432,6 @@ export async function getDashboardUser(userId: string) {
                             select: {
                                 name: true,
                             },
-
                         },
 
                         roadmap: {
@@ -474,7 +476,7 @@ export async function getDashboardUser(userId: string) {
                             select: {
                                 type: true,
                                 createdAt: true,
-                                isGenerated: true,
+                                status: true,
 
                                 questions: {
                                     select: {

@@ -10,12 +10,13 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { useUser } from "@/app/context/userContext";
 import { playError, playNotification } from "@/app/lib/sound";
+import { Brain } from "lucide-react";
 
 type Test = {
     testId: number;
     title: string | null;
     description: string | null;
-    status: 'LOCKED' | 'GENERATE' | 'GIVE' | 'ATTEMPTED';
+    status: 'LOCKED' | 'GENERATE' | 'GIVE' | 'ATTEMPTED' | 'FAILED';
     createdAt: Date;
 };
 
@@ -48,8 +49,8 @@ export default function TestsClient({ data, baseId }: TestsClientProps) {
         const interval = setInterval(() => {
             setElapsedSeconds((prev) => prev + 1);
         }, 1000);
-
         return () => clearInterval(interval);
+
     }, [selectedTest]);
 
     const formatTime = (seconds: number) => {
@@ -118,7 +119,21 @@ export default function TestsClient({ data, baseId }: TestsClientProps) {
                         </div>
 
                         <div className="flex justify-center">
-                            <div className="h-10 aspect-square rounded-full border-4 border-blue-600 border-t-transparent animate-spin" />
+                            <div className="relative flex items-center justify-center h-16 w-16">
+
+                                {/* Outer rotating ring */}
+                                <div className="absolute inset-0 rounded-full border-2 border-blue-500/20 border-t-blue-600 animate-spin" />
+
+                                {/* Soft glow */}
+                                <div className="absolute inset-2 rounded-full bg-blue-500/10 animate-pulse" />
+
+                                {/* AI icon */}
+                                <Brain
+                                    className="relative h-7 w-7 text-blue-600 animate-pulse"
+                                    strokeWidth={1.8}
+                                />
+
+                            </div>
                         </div>
 
                         <div className="flex items-center justify-center gap-2 text-sm text-gray-500">
@@ -152,7 +167,12 @@ export default function TestsClient({ data, baseId }: TestsClientProps) {
 
                             <div className="h-2 w-full overflow-hidden rounded-full bg-gray-100">
                                 <div
-                                    className="h-full rounded-full bg-blue-600 transition-all duration-500 ease-out"
+                                    className={`h-full rounded-full transition-all duration-500 ease-out ${progress <= 20
+                                        ? "bg-blue-600"
+                                        : progress < 40
+                                            ? "bg-yellow-500"
+                                            : "bg-green-600"
+                                        }`}
                                     style={{
                                         width: `${progress}%`,
                                     }}
@@ -284,14 +304,30 @@ function TestCard({
         messages: string[],
         interval = 5000
     ) {
-        let index = 0;
+        let messageIndex = 0;
+        let elapsedSeconds = 0;
 
-        setLoadingMessage(messages[index]);
+        setLoadingMessage(messages[messageIndex]);
+        setProgress(20);
 
         const id = setInterval(() => {
-            index = (index + 1) % messages.length;
-            setLoadingMessage(messages[index]);
-        }, interval);
+            elapsedSeconds++;
+
+            // Gradually increase from 20% to 40% over 3 minutes
+            const nextProgress = Math.min(
+                40,
+                20 + Math.floor((elapsedSeconds / 180) * 20)
+            );
+
+            setProgress(nextProgress);
+
+            // Change message every 5 seconds
+            if (elapsedSeconds % (interval / 1000) === 0) {
+                messageIndex = (messageIndex + 1) % messages.length;
+                setLoadingMessage(messages[messageIndex]);
+            }
+
+        }, 1000);
 
         return id;
     }
@@ -378,11 +414,8 @@ function TestCard({
                             "Test generated successfully! Click on GIVE once the test is ready."
                         );
 
-
-                        markTestAsGive(Number(selectedTest?.testId));
+                        markTestAsGive(test.testId);
                         setSelectedTest(null);
-
-                        router.refresh();
 
                         break;
 
@@ -523,6 +556,14 @@ function TestCard({
                     >
                         GENERATE 🎯
                     </Button>
+                ) : test.status === 'FAILED' ? (
+                    <Button
+                        onClick={() => handleGenerate(test)}
+                        disabled={selectedTest !== null}
+                        className="bg-red-700 hover:bg-blue-700 text-white cursor-pointer disabled:bg-gray-400 disabled:cursor-not-allowed"
+                    >
+                        Regenerate 🔄
+                    </Button>
 
                 ) : test.status === 'ATTEMPTED' ? (
                     <Button
@@ -536,7 +577,8 @@ function TestCard({
                 ) : (
                     <Button
                         onClick={() => setSelectedTest(test)}
-                        className={cn("cursor-not-allowed", test.status === 'GENERATING' ? "bg-yellow-500 text-white" : "bg-red-700 text-white")}
+                        disabled={true}
+                        className={cn(" disabled:cursor-not-allowed", test.status === 'GENERATING' ? "bg-yellow-500 text-white" : "disabled:bg-red-700 disabled:text-white")}
                     >
                         {test.status === 'GENERATING'
                             ? 'GENERATING...'

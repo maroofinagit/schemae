@@ -2078,9 +2078,10 @@ export const TestScalarFieldEnum = {
   totalMarks: 'totalMarks',
   duration: 'duration',
   nOfFinalTests: 'nOfFinalTests',
-  isGenerated: 'isGenerated',
+  status: 'status',
   createdAt: 'createdAt',
-  failureReason: 'failureReason'
+  failureReason: 'failureReason',
+  generatedQuestionsJson: 'generatedQuestionsJson'
 } as const
 
 export type TestScalarFieldEnum = (typeof TestScalarFieldEnum)[keyof typeof TestScalarFieldEnum]
@@ -2340,6 +2341,20 @@ export type EnumTestTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaM
  * Reference to a field of type 'TestType[]'
  */
 export type ListEnumTestTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TestType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'TestGenerationStatus'
+ */
+export type EnumTestGenerationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TestGenerationStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'TestGenerationStatus[]'
+ */
+export type ListEnumTestGenerationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'TestGenerationStatus[]'>
     
 
 

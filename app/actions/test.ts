@@ -5,8 +5,9 @@ import { GoogleGenAI } from "@google/genai";
 import { cacheLife, cacheTag, revalidatePath, revalidateTag, updateTag } from "next/cache";
 import { auth } from "@/app/lib/auth";
 import { headers } from "next/headers";
-import { TestAttemptSchema } from "../lib/zodSchema";
+import { QuestionSchema, TestAttemptSchema } from "../lib/zodSchema";
 import aimodels from "../types/aimodels";
+import { Prisma } from "@/generated/prisma/client";
 
 export async function getCachedTests(userExamId: number, userId: string) {
     try {
@@ -120,8 +121,7 @@ export async function getTestsForUserExam(userExamId: number, userId: string) {
                 phaseId: true,
                 type: true,
                 nOfFinalTests: true,
-                isGenerated: true,
-
+                status: true,
                 attempt: {
                     select: {
                         id: true,
@@ -157,15 +157,22 @@ export async function getTestsForUserExam(userExamId: number, userId: string) {
             isCompleted,
             isGenerated,
             isAttempted,
+            isFailed,
         }: {
             isCompleted: boolean;
             isGenerated?: boolean;
             isAttempted?: boolean;
+            isFailed?: boolean;
         }) => {
 
             // Highest priority
             if (isAttempted) {
                 return "ATTEMPTED";
+            }
+
+            // Roadmap work finished but test has failed
+            if (isFailed) {
+                return "FAILED";
             }
 
             // Required roadmap work isn't finished
@@ -177,6 +184,7 @@ export async function getTestsForUserExam(userExamId: number, userId: string) {
             if (!isGenerated) {
                 return "GENERATE";
             }
+
 
             // Roadmap work finished and test generated
             return "GIVE";
@@ -243,8 +251,9 @@ export async function getTestsForUserExam(userExamId: number, userId: string) {
 
                 const status = getStatus({
                     isCompleted,
-                    isGenerated: test?.isGenerated,
+                    isGenerated: test?.status === "generated",
                     isAttempted: !!test?.attempt,
+                    isFailed: test?.status === "failed",
                 });
 
                 result.weekly.push({
@@ -282,8 +291,9 @@ export async function getTestsForUserExam(userExamId: number, userId: string) {
 
             const status = getStatus({
                 isCompleted,
-                isGenerated: test?.isGenerated,
+                isGenerated: test?.status === "generated",
                 isAttempted: !!test?.attempt,
+                isFailed: test?.status === "failed",
             });
 
             result.phase.push({
@@ -325,8 +335,9 @@ export async function getTestsForUserExam(userExamId: number, userId: string) {
 
             const status = getStatus({
                 isCompleted: allPhasesCompleted,
-                isGenerated: test?.isGenerated,
+                isGenerated: test?.status === "generated",
                 isAttempted: !!test?.attempt,
+                isFailed: test?.status === "failed",
             });
 
             result.final.push({
@@ -380,7 +391,7 @@ export async function getTestById(testId: number) {
         const test = await db.test.findUnique({
             where: {
                 id: testId,
-                isGenerated: true,
+                status: "generated",
             },
             include: {
                 questions: {
@@ -607,6 +618,7 @@ enum RoadmapFailureReason {
     INVALID_AI_JSON = "INVALID_AI_JSON",
     INVALID_ROADMAP_SCHEMA = "INVALID_ROADMAP_SCHEMA",
     DATABASE_ERROR = "DATABASE_ERROR",
+    MODEL_TIMEOUT = "MODEL_TIMEOUT",
     UNKNOWN = "UNKNOWN",
 }
 
@@ -621,6 +633,8 @@ export async function generateWithFallback(prompt: string, onProgress: (event: a
     const aiEndProgress = 35;
 
     const totalAttempts = MODELS.length * 2;
+    const TIMEOUT_MS = 3 * 60 * 1000; // 180 seconds
+
 
     let attemptNumber = 0;
 
@@ -658,6 +672,15 @@ export async function generateWithFallback(prompt: string, onProgress: (event: a
                     await ai.models.generateContent({
                         model,
                         contents: prompt,
+                        config: {
+                            temperature: 0.4,
+                            topP: 0.9,
+                            topK: 40,
+                            maxOutputTokens: 8192,
+                            httpOptions: {
+                                timeout: TIMEOUT_MS,
+                            },
+                        },
                     });
 
                 console.log(
@@ -667,7 +690,7 @@ export async function generateWithFallback(prompt: string, onProgress: (event: a
                 onProgress({
                     step: "ai_generation_success",
                     message: `test generated successfully with ${model} (Attempt ${attempt}/2)`,
-                    progress: 35,
+                    progress: 40,
                 });
 
                 return response;
@@ -694,7 +717,7 @@ export async function generateWithFallback(prompt: string, onProgress: (event: a
                 );
 
                 // Permanent errors → don't retry
-                if ([400, 401, 403].includes(status)) {
+                if ([400, 401, 403, 504].includes(status)) {
                     throw err;
                 }
 
@@ -743,7 +766,6 @@ export async function generateTestAttempt(testId: number, onProgress: (event: an
                 message: "Test ID required",
             };
         }
-
 
         // =========================
         // FETCH TEST
@@ -802,136 +824,300 @@ export async function generateTestAttempt(testId: number, onProgress: (event: an
             };
         }
 
+        onProgress({
+            step: "test_fetched",
+            message: "Test fetched successfully.",
+            progress: 5,
+        });
+
         // =========================
         // ALREADY GENERATED CHECK
         // =========================
 
-        if (test.isGenerated || test.questions.length > 0) {
+        if (test.status === "generated" || test.questions.length > 0) {
             return {
                 success: false,
                 message: "Test already generated",
             };
+        }
+
+        let questionJson: any | null = null;
+
+        if (test.generatedQuestionsJson && Object.keys(test.generatedQuestionsJson).length > 0) {
+
+            onProgress({
+                step: "loading_existing test",
+                message: "Loading existing generated test...",
+                progress: 10,
+            });
+
+            console.log("📄 Existing generated test found. Validating JSON...");
+
+            const parsed = QuestionSchema.safeParse(test.generatedQuestionsJson);
+
+            if (parsed.success) {
+                questionJson = parsed.data;
+
+                onProgress({
+                    step: "existing_test_validated",
+                    message: "Existing generated test validated successfully.",
+                    progress: 15,
+                });
+
+                await db.test.update({
+                    where: { id: testId },
+                    data: {
+                        status: "pending",
+                    },
+                });
+
+            } else {
+                console.error("Failed to parse generated questions JSON", parsed.error?.message);
+                const updateResult = await db.test.update({
+                    where: { id: testId },
+                    data: {
+                        generatedQuestionsJson: Prisma.DbNull,
+                        status: "failed",
+                    },
+                });
+
+                if (!updateResult) {
+                    console.error("Failed to update test status to failed after invalid JSON");
+                }
+
+                questionJson = null;
+
+            }
 
         }
 
-        // =========================
-        // EXTRACT TOPICS
-        // =========================
+        if (questionJson === null) {
 
-        onProgress({
-            step: "extracting_topics",
-            message: "Extracting topics from roadmap...",
-            progress: 10,
-        });
+            console.log("📄 No existing generated test found. Proceeding to generate a new test...");
 
-        //extract weak topics
+            // =========================
+            // EXTRACT TOPICS
+            // =========================
 
-        const TOPIC_ACCURACY_THRESHOLD = 70;
+            onProgress({
+                step: "extracting_topics",
+                message: "Extracting topics from roadmap...",
+                progress: 10,
+            });
 
-        const getWeakTopics = (ts: any[]) => {
-            // Consider ALL attempted tests
-            const attemptedTests = (ts ?? []).filter(
-                (test) => test.attempt
-            );
+            //extract weak topics
 
-            const topicStats = new Map<
-                number,
-                {
-                    id: number;
-                    name: string;
-                    correctCount: number;
-                    wrongCount: number;
-                }
-            >();
+            const TOPIC_ACCURACY_THRESHOLD = 70;
 
-            for (const test of attemptedTests) {
-                if (!test.attempt) continue;
-
-                const responses =
-                    test.attempt.responses as Record<string, string>;
-
-                for (const question of test.questions) {
-                    const topic = question.topic;
-
-                    const userAnswer =
-                        responses[String(question.id)];
-
-                    let stats = topicStats.get(topic.id);
-
-                    if (!stats) {
-                        stats = {
-                            id: topic.id,
-                            name: topic.name,
-                            correctCount: 0,
-                            wrongCount: 0,
-                        };
-
-                        topicStats.set(topic.id, stats);
-                    }
-
-                    if (userAnswer === question.correctAns) {
-                        stats.correctCount++;
-                    } else {
-                        stats.wrongCount++;
-                    }
-                }
-            }
-
-            return [...topicStats.values()]
-                .map((topic) => {
-                    const totalQuestions =
-                        topic.correctCount + topic.wrongCount;
-
-                    const accuracy =
-                        totalQuestions > 0
-                            ? Math.round(
-                                (topic.correctCount /
-                                    totalQuestions) *
-                                100
-                            )
-                            : 0;
-
-                    return {
-                        ...topic,
-                        totalQuestions,
-                        accuracy,
-                    };
-                })
-                .filter(
-                    (topic) =>
-                        topic.accuracy <
-                        TOPIC_ACCURACY_THRESHOLD
-                )
-                .sort(
-                    (a, b) =>
-                        a.accuracy - b.accuracy ||
-                        b.wrongCount - a.wrongCount
+            const getWeakTopics = (ts: any[]) => {
+                // Consider ALL attempted tests
+                const attemptedTests = (ts ?? []).filter(
+                    (test) => test.attempt
                 );
-        };
 
-        let taskContext: {
-            focus: string;
-            tasks: {
-                name: string;
-                description: string | null;
-                topics: {
-                    id: number;
+                const topicStats = new Map<
+                    number,
+                    {
+                        id: number;
+                        name: string;
+                        correctCount: number;
+                        wrongCount: number;
+                    }
+                >();
+
+                for (const test of attemptedTests) {
+                    if (!test.attempt) continue;
+
+                    const responses =
+                        test.attempt.responses as Record<string, string>;
+
+                    for (const question of test.questions) {
+                        const topic = question.topic;
+
+                        const userAnswer =
+                            responses[String(question.id)];
+
+                        let stats = topicStats.get(topic.id);
+
+                        if (!stats) {
+                            stats = {
+                                id: topic.id,
+                                name: topic.name,
+                                correctCount: 0,
+                                wrongCount: 0,
+                            };
+
+                            topicStats.set(topic.id, stats);
+                        }
+
+                        if (userAnswer === question.correctAns) {
+                            stats.correctCount++;
+                        } else {
+                            stats.wrongCount++;
+                        }
+                    }
+                }
+
+                return [...topicStats.values()]
+                    .map((topic) => {
+                        const totalQuestions =
+                            topic.correctCount + topic.wrongCount;
+
+                        const accuracy =
+                            totalQuestions > 0
+                                ? Math.round(
+                                    (topic.correctCount /
+                                        totalQuestions) *
+                                    100
+                                )
+                                : 0;
+
+                        return {
+                            ...topic,
+                            totalQuestions,
+                            accuracy,
+                        };
+                    })
+                    .filter(
+                        (topic) =>
+                            topic.accuracy <
+                            TOPIC_ACCURACY_THRESHOLD
+                    )
+                    .sort(
+                        (a, b) =>
+                            a.accuracy - b.accuracy ||
+                            b.wrongCount - a.wrongCount
+                    );
+            };
+
+            let taskContext: {
+                focus: string;
+                tasks: {
                     name: string;
                     description: string | null;
-                    difficulty: string;
+                    topics: {
+                        id: number;
+                        name: string;
+                        description: string | null;
+                        difficulty: string;
+                    }[];
                 }[];
-            }[];
-        }[] = [];
+            }[] = [];
 
-        let relevantWeakTopics: {}[] = [];
+            let relevantWeakTopics: {}[] = [];
 
-        // WEEKLY TEST
-        if (test.type === "WEEKLY" && test.week) {
+            // WEEKLY TEST
+            if (test.type === "WEEKLY" && test.week) {
 
-            taskContext = [
-                {
-                    focus: test.week.focus,
-                    tasks: test.week.tasks.map((task) => ({
+                taskContext = [
+                    {
+                        focus: test.week.focus,
+                        tasks: test.week.tasks.map((task) => ({
+                            name: task.title,
+                            description: task.description,
+                            topics: task.topics.map((topic) => ({
+                                id: topic.id,
+                                name: topic.name,
+                                description: topic.description,
+                                difficulty: topic.difficulty,
+                            })),
+                        })),
+                    },
+                ];
+
+
+                // ============================================
+                // 2. GET PREVIOUS WEEKS
+                // ============================================
+
+                const previousWeeks = await db.roadmapWeek.findMany({
+                    where: {
+                        phase: {
+                            roadmap: {
+                                user_exam_id: test.userExamId,
+                            },
+                        },
+
+                        // Only weeks before the current week
+                        start_date: {
+                            lt: test.week.start_date!,
+                        },
+                    },
+
+                    include: {
+                        tests: {
+                            where: {
+                                // Only attempted tests
+                                attempt: {
+                                    isNot: null,
+                                },
+                            },
+
+                            include: {
+                                attempt: true,
+
+                                questions: {
+                                    include: {
+                                        topic: true,
+                                    },
+                                },
+                            },
+                        },
+                    },
+
+                    orderBy: {
+                        start_date: "asc",
+                    },
+                });
+
+
+                // ============================================
+                // 3. GET ALL ATTEMPTED TESTS FROM PREVIOUS WEEKS
+                // ============================================
+
+                const previousWeekTests = previousWeeks.flatMap(
+                    (week) => week.tests
+                );
+
+
+                // ============================================
+                // 4. FIND WEAK TOPICS
+                // ============================================
+
+                const previousWeakTopics =
+                    getWeakTopics(previousWeekTests);
+
+
+                // ============================================
+                // 5. GET CURRENT WEEK TOPIC IDs
+                // ============================================
+
+                const currentWeekTopicIds = new Set(
+                    test.week.tasks.flatMap((task) =>
+                        task.topics.map((topic) => topic.id)
+                    )
+                );
+
+
+                // ============================================
+                // 6. ONLY KEEP WEAK TOPICS THAT
+                //    APPEAR IN CURRENT WEEK
+                // ============================================
+
+                relevantWeakTopics =
+                    previousWeakTopics.filter((topic) =>
+                        currentWeekTopicIds.has(topic.id)
+                    );
+
+
+            }
+
+            // PHASE TEST
+            else if (test.type === "PHASE" && test.phase) {
+
+                taskContext = test.phase.weeks.map((week) => ({
+                    focus: week.focus,
+                    tasks: week.tasks.map((task) => ({
                         name: task.title,
                         description: task.description,
                         topics: task.topics.map((topic) => ({
@@ -941,374 +1127,254 @@ export async function generateTestAttempt(testId: number, onProgress: (event: an
                             difficulty: topic.difficulty,
                         })),
                     })),
-                },
-            ];
+                }));
 
+                // ============================================
+                // 2. GET PREVIOUS PHASES
+                // ============================================
 
-            // ============================================
-            // 2. GET PREVIOUS WEEKS
-            // ============================================
-
-            const previousWeeks = await db.roadmapWeek.findMany({
-                where: {
-                    phase: {
+                const previousPhases = await db.roadmapPhase.findMany({
+                    where: {
                         roadmap: {
                             user_exam_id: test.userExamId,
                         },
-                    },
 
-                    // Only weeks before the current week
-                    start_date: {
-                        lt: test.week.start_date!,
-                    },
-                },
-
-                include: {
-                    tests: {
-                        where: {
-                            // Only attempted tests
-                            attempt: {
-                                isNot: null,
-                            },
+                        // Only phases before the current phase
+                        start_date: {
+                            lt: test.phase.start_date!,
                         },
+                    },
 
-                        include: {
-                            attempt: true,
+                    include: {
+                        tests: {
+                            where: {
+                                // Only attempted tests
+                                attempt: {
+                                    isNot: null,
+                                },
+                            },
 
-                            questions: {
-                                include: {
-                                    topic: true,
+                            include: {
+                                attempt: true,
+
+                                questions: {
+                                    include: {
+                                        topic: true,
+                                    },
                                 },
                             },
                         },
                     },
-                },
 
-                orderBy: {
-                    start_date: "asc",
-                },
-            });
-
-
-            // ============================================
-            // 3. GET ALL ATTEMPTED TESTS FROM PREVIOUS WEEKS
-            // ============================================
-
-            const previousWeekTests = previousWeeks.flatMap(
-                (week) => week.tests
-            );
+                    orderBy: {
+                        start_date: "asc",
+                    },
+                });
 
 
-            // ============================================
-            // 4. FIND WEAK TOPICS
-            // ============================================
+                // ============================================
+                // 3. GET ALL ATTEMPTED TESTS
+                //    FROM PREVIOUS PHASES
+                // ============================================
 
-            const previousWeakTopics =
-                getWeakTopics(previousWeekTests);
-
-
-            // ============================================
-            // 5. GET CURRENT WEEK TOPIC IDs
-            // ============================================
-
-            const currentWeekTopicIds = new Set(
-                test.week.tasks.flatMap((task) =>
-                    task.topics.map((topic) => topic.id)
-                )
-            );
-
-
-            // ============================================
-            // 6. ONLY KEEP WEAK TOPICS THAT
-            //    APPEAR IN CURRENT WEEK
-            // ============================================
-
-            relevantWeakTopics =
-                previousWeakTopics.filter((topic) =>
-                    currentWeekTopicIds.has(topic.id)
+                const previousPhaseTests = previousPhases.flatMap(
+                    (phase) => phase.tests
                 );
 
 
-            console.log(
-                "Previous weak topics:",
-                previousWeakTopics
-            );
+                // ============================================
+                // 4. FIND WEAK TOPICS
+                // ============================================
 
-            console.log(
-                "Current week topic IDs:",
-                [...currentWeekTopicIds]
-            );
+                const previousWeakTopics =
+                    getWeakTopics(previousPhaseTests);
 
-            console.log(
-                "Relevant weak topics:",
-                relevantWeakTopics
-            );
 
-        }
+                // ============================================
+                // 5. GET ALL TOPIC IDs IN CURRENT PHASE
+                // ============================================
 
-        // PHASE TEST
-        else if (test.type === "PHASE" && test.phase) {
+                const currentPhaseTopicIds = new Set(
+                    test.phase.weeks.flatMap((week) =>
+                        week.tasks.flatMap((task) =>
+                            task.topics.map((topic) => topic.id)
+                        )
+                    )
+                );
 
-            taskContext = test.phase.weeks.map((week) => ({
-                focus: week.focus,
-                tasks: week.tasks.map((task) => ({
-                    name: task.title,
-                    description: task.description,
-                    topics: task.topics.map((topic) => ({
-                        id: topic.id,
-                        name: topic.name,
-                        description: topic.description,
-                        difficulty: topic.difficulty,
-                    })),
-                })),
-            }));
 
-            // ============================================
-            // 2. GET PREVIOUS PHASES
-            // ============================================
+                // ============================================
+                // 6. KEEP ONLY WEAK TOPICS THAT
+                //    APPEAR IN CURRENT PHASE
+                // ============================================
 
-            const previousPhases = await db.roadmapPhase.findMany({
-                where: {
-                    roadmap: {
+                relevantWeakTopics =
+                    previousWeakTopics.filter((topic) =>
+                        currentPhaseTopicIds.has(topic.id)
+                    );
+
+
+                console.log(
+                    "Previous phase weak topics:",
+                    previousWeakTopics
+                );
+
+                console.log(
+                    "Current phase topic IDs:",
+                    [...currentPhaseTopicIds]
+                );
+
+                console.log(
+                    "Relevant phase weak topics:",
+                    relevantWeakTopics
+                );
+
+            }
+
+            // FINAL TEST
+            else if (test.type === "FINAL") {
+
+                const roadmap = await db.roadmap.findUnique({
+                    where: {
                         user_exam_id: test.userExamId,
                     },
 
-                    // Only phases before the current phase
-                    start_date: {
-                        lt: test.phase.start_date!,
-                    },
-                },
-
-                include: {
-                    tests: {
-                        where: {
-                            // Only attempted tests
-                            attempt: {
-                                isNot: null,
-                            },
-                        },
-
-                        include: {
-                            attempt: true,
-
-                            questions: {
-                                include: {
-                                    topic: true,
-                                },
-                            },
-                        },
-                    },
-                },
-
-                orderBy: {
-                    start_date: "asc",
-                },
-            });
-
-
-            // ============================================
-            // 3. GET ALL ATTEMPTED TESTS
-            //    FROM PREVIOUS PHASES
-            // ============================================
-
-            const previousPhaseTests = previousPhases.flatMap(
-                (phase) => phase.tests
-            );
-
-
-            // ============================================
-            // 4. FIND WEAK TOPICS
-            // ============================================
-
-            const previousWeakTopics =
-                getWeakTopics(previousPhaseTests);
-
-
-            // ============================================
-            // 5. GET ALL TOPIC IDs IN CURRENT PHASE
-            // ============================================
-
-            const currentPhaseTopicIds = new Set(
-                test.phase.weeks.flatMap((week) =>
-                    week.tasks.flatMap((task) =>
-                        task.topics.map((topic) => topic.id)
-                    )
-                )
-            );
-
-
-            // ============================================
-            // 6. KEEP ONLY WEAK TOPICS THAT
-            //    APPEAR IN CURRENT PHASE
-            // ============================================
-
-            relevantWeakTopics =
-                previousWeakTopics.filter((topic) =>
-                    currentPhaseTopicIds.has(topic.id)
-                );
-
-
-            console.log(
-                "Previous phase weak topics:",
-                previousWeakTopics
-            );
-
-            console.log(
-                "Current phase topic IDs:",
-                [...currentPhaseTopicIds]
-            );
-
-            console.log(
-                "Relevant phase weak topics:",
-                relevantWeakTopics
-            );
-
-        }
-
-        // FINAL TEST
-        else if (test.type === "FINAL") {
-
-            const roadmap = await db.roadmap.findUnique({
-                where: {
-                    user_exam_id: test.userExamId,
-                },
-
-                include: {
-                    phases: {
-                        include: {
-                            weeks: {
-                                include: {
-                                    tasks: {
-                                        include: {
-                                            topics: true
+                    include: {
+                        phases: {
+                            include: {
+                                weeks: {
+                                    include: {
+                                        tasks: {
+                                            include: {
+                                                topics: true
+                                            }
                                         }
-                                    }
+                                    },
                                 },
                             },
                         },
                     },
-                },
-            });
+                });
 
-            if (roadmap) {
-                taskContext = roadmap.phases.flatMap((phase) =>
-                    phase.weeks.map((week) => ({
-                        focus: week.focus,
-                        tasks: week.tasks.map((task) => ({
-                            name: task.title,
-                            description: task.description,
-                            topics: task.topics.map((topic) => ({
-                                id: topic.id,
-                                name: topic.name,
-                                description: topic.description,
-                                difficulty: topic.difficulty,
+                if (roadmap) {
+                    taskContext = roadmap.phases.flatMap((phase) =>
+                        phase.weeks.map((week) => ({
+                            focus: week.focus,
+                            tasks: week.tasks.map((task) => ({
+                                name: task.title,
+                                description: task.description,
+                                topics: task.topics.map((topic) => ({
+                                    id: topic.id,
+                                    name: topic.name,
+                                    description: topic.description,
+                                    difficulty: topic.difficulty,
+                                })),
                             })),
-                        })),
-                    }))
-                );
-            }
+                        }))
+                    );
+                }
 
-            // ============================================
-            // 2. BUILD FULL STUDY CONTEXT
-            // ============================================
+                // ============================================
+                // 2. BUILD FULL STUDY CONTEXT
+                // ============================================
 
-            if (roadmap) {
-                taskContext = roadmap.phases.flatMap((phase) =>
-                    phase.weeks.map((week) => ({
-                        focus: week.focus,
-                        tasks: week.tasks.map((task) => ({
-                            name: task.title,
-                            description: task.description,
-                            topics: task.topics.map((topic) => ({
-                                id: topic.id,
-                                name: topic.name,
-                                description: topic.description,
-                                difficulty: topic.difficulty,
+                if (roadmap) {
+                    taskContext = roadmap.phases.flatMap((phase) =>
+                        phase.weeks.map((week) => ({
+                            focus: week.focus,
+                            tasks: week.tasks.map((task) => ({
+                                name: task.title,
+                                description: task.description,
+                                topics: task.topics.map((topic) => ({
+                                    id: topic.id,
+                                    name: topic.name,
+                                    description: topic.description,
+                                    difficulty: topic.difficulty,
+                                })),
                             })),
-                        })),
-                    }))
-                );
-            }
+                        }))
+                    );
+                }
 
 
-            // ============================================
-            // 3. GET ALL PREVIOUS ATTEMPTED TESTS
-            // ============================================
+                // ============================================
+                // 3. GET ALL PREVIOUS ATTEMPTED TESTS
+                // ============================================
 
-            const previousTests = await db.test.findMany({
-                where: {
-                    userExamId: test.userExamId,
+                const previousTests = await db.test.findMany({
+                    where: {
+                        userExamId: test.userExamId,
 
-                    // Only tests the student actually attempted
-                    attempt: {
-                        isNot: null,
-                    },
-                },
-
-                include: {
-                    attempt: true,
-
-                    questions: {
-                        include: {
-                            topic: true,
+                        // Only tests the student actually attempted
+                        attempt: {
+                            isNot: null,
                         },
                     },
-                },
 
-                orderBy: {
-                    createdAt: "asc",
-                },
-            });
+                    include: {
+                        attempt: true,
+
+                        questions: {
+                            include: {
+                                topic: true,
+                            },
+                        },
+                    },
+
+                    orderBy: {
+                        createdAt: "asc",
+                    },
+                });
 
 
-            // ============================================
-            // 4. FIND ALL WEAK TOPICS
-            // ============================================
+                // ============================================
+                // 4. FIND ALL WEAK TOPICS
+                // ============================================
 
-            const weakTopics = getWeakTopics(previousTests);
+                const weakTopics = getWeakTopics(previousTests);
 
 
-            // ============================================
-            // 5. GET TOPICS AVAILABLE IN FINAL
-            // ============================================
+                // ============================================
+                // 5. GET TOPICS AVAILABLE IN FINAL
+                // ============================================
 
-            const finalTopicIds = new Set(
-                taskContext.flatMap((week) =>
-                    week.tasks.flatMap((task) =>
-                        task.topics.map((topic) => topic.id)
+                const finalTopicIds = new Set(
+                    taskContext.flatMap((week) =>
+                        week.tasks.flatMap((task) =>
+                            task.topics.map((topic) => topic.id)
+                        )
                     )
-                )
-            );
+                );
 
 
-            // ============================================
-            // 6. KEEP ONLY TOPICS THAT ARE ACTUALLY
-            //    PART OF THE CURRENT ROADMAP
-            // ============================================
+                // ============================================
+                // 6. KEEP ONLY TOPICS THAT ARE ACTUALLY
+                //    PART OF THE CURRENT ROADMAP
+                // ============================================
 
-            relevantWeakTopics = weakTopics.filter(
-                (topic) => finalTopicIds.has(topic.id)
-            );
-
-
-            console.log(
-                "All weak topics:",
-                weakTopics
-            );
-
-            console.log(
-                "Relevant final weak topics:",
-                relevantWeakTopics
-            );
-        }
+                relevantWeakTopics = weakTopics.filter(
+                    (topic) => finalTopicIds.has(topic.id)
+                );
 
 
-        // =========================
-        // GEMINI PROMPT
-        // =========================
+                console.log(
+                    "All weak topics:",
+                    weakTopics
+                );
 
-        const weakTopicContext = relevantWeakTopics.length > 0
-            ? `
+                console.log(
+                    "Relevant final weak topics:",
+                    relevantWeakTopics
+                );
+            }
+
+
+            // =========================
+            // GEMINI PROMPT
+            // =========================
+
+            const weakTopicContext = relevantWeakTopics.length > 0
+                ? `
 Weak Topics:
 
 The following topics have been identified as weak based on the student's
@@ -1317,14 +1383,14 @@ performance in previous attempted tests relevant to this test.
 A topic is considered weak when its overall accuracy is below 70%.
 
 ${relevantWeakTopics
-                .map(
-                    (topic: any) => `- Topic ID: ${topic.id}
+                    .map(
+                        (topic: any) => `- Topic ID: ${topic.id}
   Name: ${topic.name}
   Accuracy: ${topic.accuracy}%
   Questions Attempted: ${topic.totalQuestions}
   Wrong Answers: ${topic.wrongCount}`
-                )
-                .join("\n")}
+                    )
+                    .join("\n")}
 
 MANDATORY WEAK TOPIC REQUIREMENT:
 
@@ -1343,7 +1409,7 @@ from those weak topics when appropriate.
 Do not generate questions for weak topics that are not present in the
 Study Context.
 `
-            : `
+                : `
 Weak Topics:
 
 No relevant weak topics were identified for this test.
@@ -1352,7 +1418,7 @@ Generate the test normally using the Study Context and the standard
 question distribution.
 `;
 
-        const prompt = `
+            const prompt = `
 You are an expert exam question setter.
 
 Generate high-quality multiple-choice questions for the following test.
@@ -1369,31 +1435,31 @@ ${test.type}
 Study Context:
 
 ${taskContext
-                .map(
-                    (week) => `
+                    .map(
+                        (week) => `
 Week Focus: ${week.focus}
 
 ${week.tasks
-                            .map(
-                                (task) => `
+                                .map(
+                                    (task) => `
 Task: ${task.name}
 Description: ${task.description ?? "N/A"}
 
 Topics:
 ${task.topics
-                                        .map(
-                                            (topic) => `- ID: ${topic.id}
+                                            .map(
+                                                (topic) => `- ID: ${topic.id}
   Name: ${topic.name}
   Difficulty: ${topic.difficulty}
   Description: ${topic.description ?? "N/A"}`
-                                        )
-                                        .join("\n")}
+                                            )
+                                            .join("\n")}
 `
-                            )
-                            .join("\n")}
+                                )
+                                .join("\n")}
 `
-                )
-                .join("\n")}
+                    )
+                    .join("\n")}
 
                 ${weakTopicContext}
 
@@ -1504,42 +1570,43 @@ Return ONLY this JSON array:
 ]
 `;
 
-        // =========================
-        // CALL GEMINI
-        // =========================
+            // =========================
+            // CALL GEMINI
+            // =========================
 
-        onProgress({
-            step: "ai_generation_starts",
-            message: "Preparing your exam data for AI roadmap generation...",
-            progress: 20,
-        });
+            onProgress({
+                step: "ai_generation_starts",
+                message: "Preparing your exam data for AI roadmap generation...",
+                progress: 20,
+            });
 
-        const promptStarts = Date.now();
+            const promptStarts = Date.now();
 
-        const result = await generateWithFallback(prompt, onProgress);
+            const result = await generateWithFallback(prompt, onProgress);
 
-        console.log(
-            "🟢 AI response received in:",
-            ((Date.now() - promptStarts) / 1000).toFixed(2),
-            "seconds"
-        );
+            console.log(
+                "🟢 AI response received in:",
+                ((Date.now() - promptStarts) / 1000).toFixed(2),
+                "seconds"
+            );
 
-        const responseText = result.text ?? "";
+            const responseText = result.text ?? "";
 
-        // CLEAN RESPONSE
-        const cleanedText = responseText
-            .replace(/```json/g, "")
-            .replace(/```/g, "")
-            .trim();
+            // CLEAN RESPONSE
+            const cleanedText = responseText
+                .replace(/```json/g, "")
+                .replace(/```/g, "")
+                .trim();
 
-        const parsed = TestAttemptSchema.safeParse(JSON.parse(cleanedText));
+            const parsed = TestAttemptSchema.safeParse(JSON.parse(cleanedText));
 
-        if (!parsed.success) {
-            console.error(parsed.error.message);
-            throw new Error("Test Attempt validation failed: " + parsed.error.message);
+            if (!parsed.success) {
+                console.error(parsed.error.message);
+                throw new Error("Test Attempt validation failed: " + parsed.error.message);
+            }
+
+            questionJson = parsed.data;
         }
-
-        let generatedQuestions = parsed.data;
 
         onProgress({
             step: "generated",
@@ -1551,7 +1618,7 @@ Return ONLY this JSON array:
         // SAVE QUESTIONS
         // =========================
         await db.question.createMany({
-            data: generatedQuestions.map((q: any) => ({
+            data: questionJson.map((q: any) => ({
                 testId: test.id,
                 question: q.question,
                 options: q.options,
@@ -1576,7 +1643,7 @@ Return ONLY this JSON array:
                 id: test.id,
             },
             data: {
-                isGenerated: true,
+                status: "generated",
                 failureReason: null,
             },
         });
@@ -1622,7 +1689,9 @@ Return ONLY this JSON array:
         } else if (status === 429) {
             failureReason = RoadmapFailureReason.RATE_LIMITED;
         } else if ([500, 503].includes(status)) {
-            failureReason = RoadmapFailureReason.MODEL_UNAVAILABLE;
+            failureReason = RoadmapFailureReason.MODEL_UNAVAILABLE; 
+        } else if(status === 504) {
+            failureReason = RoadmapFailureReason.MODEL_TIMEOUT;
         } else if (
             err.name === "PrismaClientKnownRequestError" ||
             err.name === "PrismaClientUnknownRequestError"
@@ -1635,7 +1704,7 @@ Return ONLY this JSON array:
                 id: testId,
             },
             data: {
-                isGenerated: false,
+                status: "failed",
                 failureReason,
             },
         });

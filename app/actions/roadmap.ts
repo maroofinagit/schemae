@@ -18,6 +18,7 @@ enum RoadmapFailureReason {
     INVALID_AI_JSON = "INVALID_AI_JSON",
     INVALID_ROADMAP_SCHEMA = "INVALID_ROADMAP_SCHEMA",
     DATABASE_ERROR = "DATABASE_ERROR",
+    MODEL_TIMEOUT = "MODEL_TIMEOUT",
     UNKNOWN = "UNKNOWN",
 }
 
@@ -31,6 +32,7 @@ export async function generateWithFallback(prompt: string, onProgress: (event: P
     const aiEndProgress = 35;
 
     const totalAttempts = MODELS.length * 2;
+    const TIMEOUT_MS = 3 * 60 * 1000; // 180 seconds
 
     let attemptNumber = 0;
 
@@ -68,6 +70,15 @@ export async function generateWithFallback(prompt: string, onProgress: (event: P
                     await ai.models.generateContent({
                         model,
                         contents: prompt,
+                        config: {
+                            temperature: 0.4,
+                            topP: 0.9,
+                            topK: 40,
+                            maxOutputTokens: 8192,
+                            httpOptions: {
+                                timeout: TIMEOUT_MS,
+                            },
+                        },
                     });
 
                 console.log(
@@ -77,7 +88,7 @@ export async function generateWithFallback(prompt: string, onProgress: (event: P
                 onProgress({
                     step: "ai_generation_success",
                     message: `Roadmap generated successfully with ${model} (Attempt ${attempt}/2)`,
-                    progress: 35,
+                    progress: 40,
                 });
 
                 return response;
@@ -103,7 +114,7 @@ export async function generateWithFallback(prompt: string, onProgress: (event: P
                 );
 
                 // Permanent errors → don't retry
-                if ([400, 401, 403].includes(status)) {
+                if ([400, 401, 403, 504].includes(status)) {
                     throw err;
                 }
 
@@ -173,6 +184,12 @@ export async function generateRoadmap(user_exam_id: number,
         if (userExam.roadmap_status === "completed") {
             throw new Error("Roadmap already generated");
         }
+
+        onProgress({
+            step: "user_exam_fetched",
+            message: "Initial data fetched successfully.",
+            progress: 5,
+        });
 
         const { exam, start_date, end_date } = userExam;
 
@@ -246,10 +263,36 @@ export async function generateRoadmap(user_exam_id: number,
                     console.log("✅ Using existing roadmapJson from database", userExam.roadmapJson);
                 }
 
+                await db.userExam.update({
+                    where: { id: user_exam_id },
+                    data: {
+                        roadmap_status: "in_progress",
+                        failure_reason: null,
+                    },
+                });
+
             }
+            else {
+                console.error("Existing roadmapJson failed validation", parsed.error);
+
+                const updateResult = await db.userExam.update({
+                    where: { id: user_exam_id },
+                    data: {
+                        roadmap_status: "failed",
+                        failure_reason: RoadmapFailureReason.INVALID_ROADMAP_SCHEMA,
+                        roadmapJson: Prisma.DbNull,
+                    },
+                });
+
+                if (!updateResult) {
+                    console.error("Failed to update userExam after invalid roadmapJson validation failure");
+                }
+                roadmapData = null;
+            }
+
         }
 
-        if (!roadmapData) {
+        if (roadmapData === null) {
 
             // 2️⃣ Mark generation started
             await db.userExam.update({
@@ -646,7 +689,7 @@ Do NOT
 
                             duration: 30,
 
-                            isGenerated: false,
+                            status: "pending",
                         },
                     });
 
@@ -702,7 +745,7 @@ Do NOT
 
                                     duration: 15,
 
-                                    isGenerated: false,
+                                    status: "pending"
                                 },
                             });
 
@@ -839,7 +882,7 @@ Do NOT
 
                         nOfFinalTests: 1,
 
-                        isGenerated: false,
+                        status: "pending"
                     },
 
                     {
@@ -857,7 +900,7 @@ Do NOT
 
                         nOfFinalTests: 2,
 
-                        isGenerated: false,
+                        status: "pending"
                     },
 
                     {
@@ -875,7 +918,7 @@ Do NOT
 
                         nOfFinalTests: 3,
 
-                        isGenerated: false,
+                        status: "pending",
                     },
                 ],
             });
@@ -908,7 +951,7 @@ Do NOT
             data: {
                 roadmap_status: "completed",
                 failure_reason: null,
-                roadmapJson: Prisma.JsonNull
+                roadmapJson: Prisma.DbNull,
             },
         });
 
@@ -962,6 +1005,8 @@ Do NOT
             failureReason = RoadmapFailureReason.RATE_LIMITED;
         } else if ([500, 503].includes(status)) {
             failureReason = RoadmapFailureReason.MODEL_UNAVAILABLE;
+        } else if (status === 504) {
+            failureReason = RoadmapFailureReason.MODEL_TIMEOUT;
         } else if (
             err.name === "PrismaClientKnownRequestError" ||
             err.name === "PrismaClientUnknownRequestError"

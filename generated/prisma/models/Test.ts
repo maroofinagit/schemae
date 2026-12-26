@@ -57,7 +57,7 @@ export type TestMinAggregateOutputType = {
   totalMarks: number | null
   duration: number | null
   nOfFinalTests: number | null
-  isGenerated: boolean | null
+  status: $Enums.TestGenerationStatus | null
   createdAt: Date | null
   failureReason: string | null
 }
@@ -73,7 +73,7 @@ export type TestMaxAggregateOutputType = {
   totalMarks: number | null
   duration: number | null
   nOfFinalTests: number | null
-  isGenerated: boolean | null
+  status: $Enums.TestGenerationStatus | null
   createdAt: Date | null
   failureReason: string | null
 }
@@ -89,9 +89,10 @@ export type TestCountAggregateOutputType = {
   totalMarks: number
   duration: number
   nOfFinalTests: number
-  isGenerated: number
+  status: number
   createdAt: number
   failureReason: number
+  generatedQuestionsJson: number
   _all: number
 }
 
@@ -127,7 +128,7 @@ export type TestMinAggregateInputType = {
   totalMarks?: true
   duration?: true
   nOfFinalTests?: true
-  isGenerated?: true
+  status?: true
   createdAt?: true
   failureReason?: true
 }
@@ -143,7 +144,7 @@ export type TestMaxAggregateInputType = {
   totalMarks?: true
   duration?: true
   nOfFinalTests?: true
-  isGenerated?: true
+  status?: true
   createdAt?: true
   failureReason?: true
 }
@@ -159,9 +160,10 @@ export type TestCountAggregateInputType = {
   totalMarks?: true
   duration?: true
   nOfFinalTests?: true
-  isGenerated?: true
+  status?: true
   createdAt?: true
   failureReason?: true
+  generatedQuestionsJson?: true
   _all?: true
 }
 
@@ -262,9 +264,10 @@ export type TestGroupByOutputType = {
   totalMarks: number
   duration: number | null
   nOfFinalTests: number | null
-  isGenerated: boolean
+  status: $Enums.TestGenerationStatus
   createdAt: Date
   failureReason: string | null
+  generatedQuestionsJson: runtime.JsonValue | null
   _count: TestCountAggregateOutputType | null
   _avg: TestAvgAggregateOutputType | null
   _sum: TestSumAggregateOutputType | null
@@ -301,9 +304,10 @@ export type TestWhereInput = {
   totalMarks?: Prisma.IntFilter<"Test"> | number
   duration?: Prisma.IntNullableFilter<"Test"> | number | null
   nOfFinalTests?: Prisma.IntNullableFilter<"Test"> | number | null
-  isGenerated?: Prisma.BoolFilter<"Test"> | boolean
+  status?: Prisma.EnumTestGenerationStatusFilter<"Test"> | $Enums.TestGenerationStatus
   createdAt?: Prisma.DateTimeFilter<"Test"> | Date | string
   failureReason?: Prisma.StringNullableFilter<"Test"> | string | null
+  generatedQuestionsJson?: Prisma.JsonNullableFilter<"Test">
   questions?: Prisma.QuestionListRelationFilter
   attempt?: Prisma.XOR<Prisma.TestAttemptNullableScalarRelationFilter, Prisma.TestAttemptWhereInput> | null
   userExam?: Prisma.XOR<Prisma.UserExamScalarRelationFilter, Prisma.UserExamWhereInput>
@@ -322,9 +326,10 @@ export type TestOrderByWithRelationInput = {
   totalMarks?: Prisma.SortOrder
   duration?: Prisma.SortOrderInput | Prisma.SortOrder
   nOfFinalTests?: Prisma.SortOrderInput | Prisma.SortOrder
-  isGenerated?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   failureReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  generatedQuestionsJson?: Prisma.SortOrderInput | Prisma.SortOrder
   questions?: Prisma.QuestionOrderByRelationAggregateInput
   attempt?: Prisma.TestAttemptOrderByWithRelationInput
   userExam?: Prisma.UserExamOrderByWithRelationInput
@@ -349,9 +354,10 @@ export type TestWhereUniqueInput = Prisma.AtLeast<{
   totalMarks?: Prisma.IntFilter<"Test"> | number
   duration?: Prisma.IntNullableFilter<"Test"> | number | null
   nOfFinalTests?: Prisma.IntNullableFilter<"Test"> | number | null
-  isGenerated?: Prisma.BoolFilter<"Test"> | boolean
+  status?: Prisma.EnumTestGenerationStatusFilter<"Test"> | $Enums.TestGenerationStatus
   createdAt?: Prisma.DateTimeFilter<"Test"> | Date | string
   failureReason?: Prisma.StringNullableFilter<"Test"> | string | null
+  generatedQuestionsJson?: Prisma.JsonNullableFilter<"Test">
   questions?: Prisma.QuestionListRelationFilter
   attempt?: Prisma.XOR<Prisma.TestAttemptNullableScalarRelationFilter, Prisma.TestAttemptWhereInput> | null
   userExam?: Prisma.XOR<Prisma.UserExamScalarRelationFilter, Prisma.UserExamWhereInput>
@@ -370,9 +376,10 @@ export type TestOrderByWithAggregationInput = {
   totalMarks?: Prisma.SortOrder
   duration?: Prisma.SortOrderInput | Prisma.SortOrder
   nOfFinalTests?: Prisma.SortOrderInput | Prisma.SortOrder
-  isGenerated?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   failureReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  generatedQuestionsJson?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.TestCountOrderByAggregateInput
   _avg?: Prisma.TestAvgOrderByAggregateInput
   _max?: Prisma.TestMaxOrderByAggregateInput
@@ -394,9 +401,10 @@ export type TestScalarWhereWithAggregatesInput = {
   totalMarks?: Prisma.IntWithAggregatesFilter<"Test"> | number
   duration?: Prisma.IntNullableWithAggregatesFilter<"Test"> | number | null
   nOfFinalTests?: Prisma.IntNullableWithAggregatesFilter<"Test"> | number | null
-  isGenerated?: Prisma.BoolWithAggregatesFilter<"Test"> | boolean
+  status?: Prisma.EnumTestGenerationStatusWithAggregatesFilter<"Test"> | $Enums.TestGenerationStatus
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Test"> | Date | string
   failureReason?: Prisma.StringNullableWithAggregatesFilter<"Test"> | string | null
+  generatedQuestionsJson?: Prisma.JsonNullableWithAggregatesFilter<"Test">
 }
 
 export type TestCreateInput = {
@@ -406,9 +414,10 @@ export type TestCreateInput = {
   totalMarks: number
   duration?: number | null
   nOfFinalTests?: number | null
-  isGenerated?: boolean
+  status?: $Enums.TestGenerationStatus
   createdAt?: Date | string
   failureReason?: string | null
+  generatedQuestionsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   questions?: Prisma.QuestionCreateNestedManyWithoutTestInput
   attempt?: Prisma.TestAttemptCreateNestedOneWithoutTestInput
   userExam: Prisma.UserExamCreateNestedOneWithoutTestsInput
@@ -427,9 +436,10 @@ export type TestUncheckedCreateInput = {
   totalMarks: number
   duration?: number | null
   nOfFinalTests?: number | null
-  isGenerated?: boolean
+  status?: $Enums.TestGenerationStatus
   createdAt?: Date | string
   failureReason?: string | null
+  generatedQuestionsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   questions?: Prisma.QuestionUncheckedCreateNestedManyWithoutTestInput
   attempt?: Prisma.TestAttemptUncheckedCreateNestedOneWithoutTestInput
 }
@@ -441,9 +451,10 @@ export type TestUpdateInput = {
   totalMarks?: Prisma.IntFieldUpdateOperationsInput | number
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nOfFinalTests?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  isGenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumTestGenerationStatusFieldUpdateOperationsInput | $Enums.TestGenerationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  generatedQuestionsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   questions?: Prisma.QuestionUpdateManyWithoutTestNestedInput
   attempt?: Prisma.TestAttemptUpdateOneWithoutTestNestedInput
   userExam?: Prisma.UserExamUpdateOneRequiredWithoutTestsNestedInput
@@ -462,9 +473,10 @@ export type TestUncheckedUpdateInput = {
   totalMarks?: Prisma.IntFieldUpdateOperationsInput | number
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nOfFinalTests?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  isGenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumTestGenerationStatusFieldUpdateOperationsInput | $Enums.TestGenerationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  generatedQuestionsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   questions?: Prisma.QuestionUncheckedUpdateManyWithoutTestNestedInput
   attempt?: Prisma.TestAttemptUncheckedUpdateOneWithoutTestNestedInput
 }
@@ -480,9 +492,10 @@ export type TestCreateManyInput = {
   totalMarks: number
   duration?: number | null
   nOfFinalTests?: number | null
-  isGenerated?: boolean
+  status?: $Enums.TestGenerationStatus
   createdAt?: Date | string
   failureReason?: string | null
+  generatedQuestionsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type TestUpdateManyMutationInput = {
@@ -492,9 +505,10 @@ export type TestUpdateManyMutationInput = {
   totalMarks?: Prisma.IntFieldUpdateOperationsInput | number
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nOfFinalTests?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  isGenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumTestGenerationStatusFieldUpdateOperationsInput | $Enums.TestGenerationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  generatedQuestionsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type TestUncheckedUpdateManyInput = {
@@ -508,9 +522,10 @@ export type TestUncheckedUpdateManyInput = {
   totalMarks?: Prisma.IntFieldUpdateOperationsInput | number
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nOfFinalTests?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  isGenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumTestGenerationStatusFieldUpdateOperationsInput | $Enums.TestGenerationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  generatedQuestionsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type TestListRelationFilter = {
@@ -549,9 +564,10 @@ export type TestCountOrderByAggregateInput = {
   totalMarks?: Prisma.SortOrder
   duration?: Prisma.SortOrder
   nOfFinalTests?: Prisma.SortOrder
-  isGenerated?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   failureReason?: Prisma.SortOrder
+  generatedQuestionsJson?: Prisma.SortOrder
 }
 
 export type TestAvgOrderByAggregateInput = {
@@ -575,7 +591,7 @@ export type TestMaxOrderByAggregateInput = {
   totalMarks?: Prisma.SortOrder
   duration?: Prisma.SortOrder
   nOfFinalTests?: Prisma.SortOrder
-  isGenerated?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   failureReason?: Prisma.SortOrder
 }
@@ -591,7 +607,7 @@ export type TestMinOrderByAggregateInput = {
   totalMarks?: Prisma.SortOrder
   duration?: Prisma.SortOrder
   nOfFinalTests?: Prisma.SortOrder
-  isGenerated?: Prisma.SortOrder
+  status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   failureReason?: Prisma.SortOrder
 }
@@ -741,6 +757,10 @@ export type EnumTestTypeFieldUpdateOperationsInput = {
   set?: $Enums.TestType
 }
 
+export type EnumTestGenerationStatusFieldUpdateOperationsInput = {
+  set?: $Enums.TestGenerationStatus
+}
+
 export type TestCreateNestedOneWithoutQuestionsInput = {
   create?: Prisma.XOR<Prisma.TestCreateWithoutQuestionsInput, Prisma.TestUncheckedCreateWithoutQuestionsInput>
   connectOrCreate?: Prisma.TestCreateOrConnectWithoutQuestionsInput
@@ -776,9 +796,10 @@ export type TestCreateWithoutUserExamInput = {
   totalMarks: number
   duration?: number | null
   nOfFinalTests?: number | null
-  isGenerated?: boolean
+  status?: $Enums.TestGenerationStatus
   createdAt?: Date | string
   failureReason?: string | null
+  generatedQuestionsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   questions?: Prisma.QuestionCreateNestedManyWithoutTestInput
   attempt?: Prisma.TestAttemptCreateNestedOneWithoutTestInput
   week?: Prisma.RoadmapWeekCreateNestedOneWithoutTestsInput
@@ -795,9 +816,10 @@ export type TestUncheckedCreateWithoutUserExamInput = {
   totalMarks: number
   duration?: number | null
   nOfFinalTests?: number | null
-  isGenerated?: boolean
+  status?: $Enums.TestGenerationStatus
   createdAt?: Date | string
   failureReason?: string | null
+  generatedQuestionsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   questions?: Prisma.QuestionUncheckedCreateNestedManyWithoutTestInput
   attempt?: Prisma.TestAttemptUncheckedCreateNestedOneWithoutTestInput
 }
@@ -842,9 +864,10 @@ export type TestScalarWhereInput = {
   totalMarks?: Prisma.IntFilter<"Test"> | number
   duration?: Prisma.IntNullableFilter<"Test"> | number | null
   nOfFinalTests?: Prisma.IntNullableFilter<"Test"> | number | null
-  isGenerated?: Prisma.BoolFilter<"Test"> | boolean
+  status?: Prisma.EnumTestGenerationStatusFilter<"Test"> | $Enums.TestGenerationStatus
   createdAt?: Prisma.DateTimeFilter<"Test"> | Date | string
   failureReason?: Prisma.StringNullableFilter<"Test"> | string | null
+  generatedQuestionsJson?: Prisma.JsonNullableFilter<"Test">
 }
 
 export type TestCreateWithoutPhaseInput = {
@@ -854,9 +877,10 @@ export type TestCreateWithoutPhaseInput = {
   totalMarks: number
   duration?: number | null
   nOfFinalTests?: number | null
-  isGenerated?: boolean
+  status?: $Enums.TestGenerationStatus
   createdAt?: Date | string
   failureReason?: string | null
+  generatedQuestionsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   questions?: Prisma.QuestionCreateNestedManyWithoutTestInput
   attempt?: Prisma.TestAttemptCreateNestedOneWithoutTestInput
   userExam: Prisma.UserExamCreateNestedOneWithoutTestsInput
@@ -873,9 +897,10 @@ export type TestUncheckedCreateWithoutPhaseInput = {
   totalMarks: number
   duration?: number | null
   nOfFinalTests?: number | null
-  isGenerated?: boolean
+  status?: $Enums.TestGenerationStatus
   createdAt?: Date | string
   failureReason?: string | null
+  generatedQuestionsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   questions?: Prisma.QuestionUncheckedCreateNestedManyWithoutTestInput
   attempt?: Prisma.TestAttemptUncheckedCreateNestedOneWithoutTestInput
 }
@@ -913,9 +938,10 @@ export type TestCreateWithoutWeekInput = {
   totalMarks: number
   duration?: number | null
   nOfFinalTests?: number | null
-  isGenerated?: boolean
+  status?: $Enums.TestGenerationStatus
   createdAt?: Date | string
   failureReason?: string | null
+  generatedQuestionsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   questions?: Prisma.QuestionCreateNestedManyWithoutTestInput
   attempt?: Prisma.TestAttemptCreateNestedOneWithoutTestInput
   userExam: Prisma.UserExamCreateNestedOneWithoutTestsInput
@@ -932,9 +958,10 @@ export type TestUncheckedCreateWithoutWeekInput = {
   totalMarks: number
   duration?: number | null
   nOfFinalTests?: number | null
-  isGenerated?: boolean
+  status?: $Enums.TestGenerationStatus
   createdAt?: Date | string
   failureReason?: string | null
+  generatedQuestionsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   questions?: Prisma.QuestionUncheckedCreateNestedManyWithoutTestInput
   attempt?: Prisma.TestAttemptUncheckedCreateNestedOneWithoutTestInput
 }
@@ -972,9 +999,10 @@ export type TestCreateWithoutQuestionsInput = {
   totalMarks: number
   duration?: number | null
   nOfFinalTests?: number | null
-  isGenerated?: boolean
+  status?: $Enums.TestGenerationStatus
   createdAt?: Date | string
   failureReason?: string | null
+  generatedQuestionsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   attempt?: Prisma.TestAttemptCreateNestedOneWithoutTestInput
   userExam: Prisma.UserExamCreateNestedOneWithoutTestsInput
   week?: Prisma.RoadmapWeekCreateNestedOneWithoutTestsInput
@@ -992,9 +1020,10 @@ export type TestUncheckedCreateWithoutQuestionsInput = {
   totalMarks: number
   duration?: number | null
   nOfFinalTests?: number | null
-  isGenerated?: boolean
+  status?: $Enums.TestGenerationStatus
   createdAt?: Date | string
   failureReason?: string | null
+  generatedQuestionsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   attempt?: Prisma.TestAttemptUncheckedCreateNestedOneWithoutTestInput
 }
 
@@ -1021,9 +1050,10 @@ export type TestUpdateWithoutQuestionsInput = {
   totalMarks?: Prisma.IntFieldUpdateOperationsInput | number
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nOfFinalTests?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  isGenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumTestGenerationStatusFieldUpdateOperationsInput | $Enums.TestGenerationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  generatedQuestionsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   attempt?: Prisma.TestAttemptUpdateOneWithoutTestNestedInput
   userExam?: Prisma.UserExamUpdateOneRequiredWithoutTestsNestedInput
   week?: Prisma.RoadmapWeekUpdateOneWithoutTestsNestedInput
@@ -1041,9 +1071,10 @@ export type TestUncheckedUpdateWithoutQuestionsInput = {
   totalMarks?: Prisma.IntFieldUpdateOperationsInput | number
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nOfFinalTests?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  isGenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumTestGenerationStatusFieldUpdateOperationsInput | $Enums.TestGenerationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  generatedQuestionsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   attempt?: Prisma.TestAttemptUncheckedUpdateOneWithoutTestNestedInput
 }
 
@@ -1054,9 +1085,10 @@ export type TestCreateWithoutAttemptInput = {
   totalMarks: number
   duration?: number | null
   nOfFinalTests?: number | null
-  isGenerated?: boolean
+  status?: $Enums.TestGenerationStatus
   createdAt?: Date | string
   failureReason?: string | null
+  generatedQuestionsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   questions?: Prisma.QuestionCreateNestedManyWithoutTestInput
   userExam: Prisma.UserExamCreateNestedOneWithoutTestsInput
   week?: Prisma.RoadmapWeekCreateNestedOneWithoutTestsInput
@@ -1074,9 +1106,10 @@ export type TestUncheckedCreateWithoutAttemptInput = {
   totalMarks: number
   duration?: number | null
   nOfFinalTests?: number | null
-  isGenerated?: boolean
+  status?: $Enums.TestGenerationStatus
   createdAt?: Date | string
   failureReason?: string | null
+  generatedQuestionsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   questions?: Prisma.QuestionUncheckedCreateNestedManyWithoutTestInput
 }
 
@@ -1103,9 +1136,10 @@ export type TestUpdateWithoutAttemptInput = {
   totalMarks?: Prisma.IntFieldUpdateOperationsInput | number
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nOfFinalTests?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  isGenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumTestGenerationStatusFieldUpdateOperationsInput | $Enums.TestGenerationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  generatedQuestionsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   questions?: Prisma.QuestionUpdateManyWithoutTestNestedInput
   userExam?: Prisma.UserExamUpdateOneRequiredWithoutTestsNestedInput
   week?: Prisma.RoadmapWeekUpdateOneWithoutTestsNestedInput
@@ -1123,9 +1157,10 @@ export type TestUncheckedUpdateWithoutAttemptInput = {
   totalMarks?: Prisma.IntFieldUpdateOperationsInput | number
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nOfFinalTests?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  isGenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumTestGenerationStatusFieldUpdateOperationsInput | $Enums.TestGenerationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  generatedQuestionsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   questions?: Prisma.QuestionUncheckedUpdateManyWithoutTestNestedInput
 }
 
@@ -1139,9 +1174,10 @@ export type TestCreateManyUserExamInput = {
   totalMarks: number
   duration?: number | null
   nOfFinalTests?: number | null
-  isGenerated?: boolean
+  status?: $Enums.TestGenerationStatus
   createdAt?: Date | string
   failureReason?: string | null
+  generatedQuestionsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type TestUpdateWithoutUserExamInput = {
@@ -1151,9 +1187,10 @@ export type TestUpdateWithoutUserExamInput = {
   totalMarks?: Prisma.IntFieldUpdateOperationsInput | number
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nOfFinalTests?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  isGenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumTestGenerationStatusFieldUpdateOperationsInput | $Enums.TestGenerationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  generatedQuestionsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   questions?: Prisma.QuestionUpdateManyWithoutTestNestedInput
   attempt?: Prisma.TestAttemptUpdateOneWithoutTestNestedInput
   week?: Prisma.RoadmapWeekUpdateOneWithoutTestsNestedInput
@@ -1170,9 +1207,10 @@ export type TestUncheckedUpdateWithoutUserExamInput = {
   totalMarks?: Prisma.IntFieldUpdateOperationsInput | number
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nOfFinalTests?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  isGenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumTestGenerationStatusFieldUpdateOperationsInput | $Enums.TestGenerationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  generatedQuestionsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   questions?: Prisma.QuestionUncheckedUpdateManyWithoutTestNestedInput
   attempt?: Prisma.TestAttemptUncheckedUpdateOneWithoutTestNestedInput
 }
@@ -1187,9 +1225,10 @@ export type TestUncheckedUpdateManyWithoutUserExamInput = {
   totalMarks?: Prisma.IntFieldUpdateOperationsInput | number
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nOfFinalTests?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  isGenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumTestGenerationStatusFieldUpdateOperationsInput | $Enums.TestGenerationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  generatedQuestionsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type TestCreateManyPhaseInput = {
@@ -1202,9 +1241,10 @@ export type TestCreateManyPhaseInput = {
   totalMarks: number
   duration?: number | null
   nOfFinalTests?: number | null
-  isGenerated?: boolean
+  status?: $Enums.TestGenerationStatus
   createdAt?: Date | string
   failureReason?: string | null
+  generatedQuestionsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type TestUpdateWithoutPhaseInput = {
@@ -1214,9 +1254,10 @@ export type TestUpdateWithoutPhaseInput = {
   totalMarks?: Prisma.IntFieldUpdateOperationsInput | number
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nOfFinalTests?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  isGenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumTestGenerationStatusFieldUpdateOperationsInput | $Enums.TestGenerationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  generatedQuestionsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   questions?: Prisma.QuestionUpdateManyWithoutTestNestedInput
   attempt?: Prisma.TestAttemptUpdateOneWithoutTestNestedInput
   userExam?: Prisma.UserExamUpdateOneRequiredWithoutTestsNestedInput
@@ -1233,9 +1274,10 @@ export type TestUncheckedUpdateWithoutPhaseInput = {
   totalMarks?: Prisma.IntFieldUpdateOperationsInput | number
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nOfFinalTests?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  isGenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumTestGenerationStatusFieldUpdateOperationsInput | $Enums.TestGenerationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  generatedQuestionsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   questions?: Prisma.QuestionUncheckedUpdateManyWithoutTestNestedInput
   attempt?: Prisma.TestAttemptUncheckedUpdateOneWithoutTestNestedInput
 }
@@ -1250,9 +1292,10 @@ export type TestUncheckedUpdateManyWithoutPhaseInput = {
   totalMarks?: Prisma.IntFieldUpdateOperationsInput | number
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nOfFinalTests?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  isGenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumTestGenerationStatusFieldUpdateOperationsInput | $Enums.TestGenerationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  generatedQuestionsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type TestCreateManyWeekInput = {
@@ -1265,9 +1308,10 @@ export type TestCreateManyWeekInput = {
   totalMarks: number
   duration?: number | null
   nOfFinalTests?: number | null
-  isGenerated?: boolean
+  status?: $Enums.TestGenerationStatus
   createdAt?: Date | string
   failureReason?: string | null
+  generatedQuestionsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 export type TestUpdateWithoutWeekInput = {
@@ -1277,9 +1321,10 @@ export type TestUpdateWithoutWeekInput = {
   totalMarks?: Prisma.IntFieldUpdateOperationsInput | number
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nOfFinalTests?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  isGenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumTestGenerationStatusFieldUpdateOperationsInput | $Enums.TestGenerationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  generatedQuestionsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   questions?: Prisma.QuestionUpdateManyWithoutTestNestedInput
   attempt?: Prisma.TestAttemptUpdateOneWithoutTestNestedInput
   userExam?: Prisma.UserExamUpdateOneRequiredWithoutTestsNestedInput
@@ -1296,9 +1341,10 @@ export type TestUncheckedUpdateWithoutWeekInput = {
   totalMarks?: Prisma.IntFieldUpdateOperationsInput | number
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nOfFinalTests?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  isGenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumTestGenerationStatusFieldUpdateOperationsInput | $Enums.TestGenerationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  generatedQuestionsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
   questions?: Prisma.QuestionUncheckedUpdateManyWithoutTestNestedInput
   attempt?: Prisma.TestAttemptUncheckedUpdateOneWithoutTestNestedInput
 }
@@ -1313,9 +1359,10 @@ export type TestUncheckedUpdateManyWithoutWeekInput = {
   totalMarks?: Prisma.IntFieldUpdateOperationsInput | number
   duration?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   nOfFinalTests?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
-  isGenerated?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  status?: Prisma.EnumTestGenerationStatusFieldUpdateOperationsInput | $Enums.TestGenerationStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   failureReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  generatedQuestionsJson?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
 }
 
 
@@ -1360,9 +1407,10 @@ export type TestSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   totalMarks?: boolean
   duration?: boolean
   nOfFinalTests?: boolean
-  isGenerated?: boolean
+  status?: boolean
   createdAt?: boolean
   failureReason?: boolean
+  generatedQuestionsJson?: boolean
   questions?: boolean | Prisma.Test$questionsArgs<ExtArgs>
   attempt?: boolean | Prisma.Test$attemptArgs<ExtArgs>
   userExam?: boolean | Prisma.UserExamDefaultArgs<ExtArgs>
@@ -1382,9 +1430,10 @@ export type TestSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   totalMarks?: boolean
   duration?: boolean
   nOfFinalTests?: boolean
-  isGenerated?: boolean
+  status?: boolean
   createdAt?: boolean
   failureReason?: boolean
+  generatedQuestionsJson?: boolean
   userExam?: boolean | Prisma.UserExamDefaultArgs<ExtArgs>
   week?: boolean | Prisma.Test$weekArgs<ExtArgs>
   phase?: boolean | Prisma.Test$phaseArgs<ExtArgs>
@@ -1401,9 +1450,10 @@ export type TestSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   totalMarks?: boolean
   duration?: boolean
   nOfFinalTests?: boolean
-  isGenerated?: boolean
+  status?: boolean
   createdAt?: boolean
   failureReason?: boolean
+  generatedQuestionsJson?: boolean
   userExam?: boolean | Prisma.UserExamDefaultArgs<ExtArgs>
   week?: boolean | Prisma.Test$weekArgs<ExtArgs>
   phase?: boolean | Prisma.Test$phaseArgs<ExtArgs>
@@ -1420,12 +1470,13 @@ export type TestSelectScalar = {
   totalMarks?: boolean
   duration?: boolean
   nOfFinalTests?: boolean
-  isGenerated?: boolean
+  status?: boolean
   createdAt?: boolean
   failureReason?: boolean
+  generatedQuestionsJson?: boolean
 }
 
-export type TestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "type" | "description" | "userExamId" | "weekId" | "phaseId" | "totalMarks" | "duration" | "nOfFinalTests" | "isGenerated" | "createdAt" | "failureReason", ExtArgs["result"]["test"]>
+export type TestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "title" | "type" | "description" | "userExamId" | "weekId" | "phaseId" | "totalMarks" | "duration" | "nOfFinalTests" | "status" | "createdAt" | "failureReason" | "generatedQuestionsJson", ExtArgs["result"]["test"]>
 export type TestInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   questions?: boolean | Prisma.Test$questionsArgs<ExtArgs>
   attempt?: boolean | Prisma.Test$attemptArgs<ExtArgs>
@@ -1465,9 +1516,10 @@ export type $TestPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     totalMarks: number
     duration: number | null
     nOfFinalTests: number | null
-    isGenerated: boolean
+    status: $Enums.TestGenerationStatus
     createdAt: Date
     failureReason: string | null
+    generatedQuestionsJson: runtime.JsonValue | null
   }, ExtArgs["result"]["test"]>
   composites: {}
 }
@@ -1906,9 +1958,10 @@ export interface TestFieldRefs {
   readonly totalMarks: Prisma.FieldRef<"Test", 'Int'>
   readonly duration: Prisma.FieldRef<"Test", 'Int'>
   readonly nOfFinalTests: Prisma.FieldRef<"Test", 'Int'>
-  readonly isGenerated: Prisma.FieldRef<"Test", 'Boolean'>
+  readonly status: Prisma.FieldRef<"Test", 'TestGenerationStatus'>
   readonly createdAt: Prisma.FieldRef<"Test", 'DateTime'>
   readonly failureReason: Prisma.FieldRef<"Test", 'String'>
+  readonly generatedQuestionsJson: Prisma.FieldRef<"Test", 'Json'>
 }
     
 

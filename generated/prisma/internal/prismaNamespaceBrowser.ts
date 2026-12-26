@@ -286,9 +286,10 @@ export const TestScalarFieldEnum = {
   totalMarks: 'totalMarks',
   duration: 'duration',
   nOfFinalTests: 'nOfFinalTests',
-  isGenerated: 'isGenerated',
+  status: 'status',
   createdAt: 'createdAt',
-  failureReason: 'failureReason'
+  failureReason: 'failureReason',
+  generatedQuestionsJson: 'generatedQuestionsJson'
 } as const
 
 export type TestScalarFieldEnum = (typeof TestScalarFieldEnum)[keyof typeof TestScalarFieldEnum]

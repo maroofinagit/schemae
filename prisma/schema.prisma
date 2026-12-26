@@ -220,14 +220,15 @@ model Test {
   totalMarks    Int
   duration      Int? // in minutes
   nOfFinalTests Int? // only for final test to determine how many weekly/phase tests it covers
-  isGenerated   Boolean @default(false)
+  status        TestGenerationStatus @default(pending)
 
   createdAt DateTime @default(now())
 
   questions Question[]
 
-  attempt       TestAttempt?
-  failureReason String?
+  attempt                TestAttempt?
+  failureReason          String?
+  generatedQuestionsJson Json?
 
   // relations
   userExam UserExam      @relation(fields: [userExamId], references: [id], onDelete: Cascade)
@@ -279,18 +280,18 @@ model TestAttempt {
 }
 
 model Notification {
-  id           Int       @id @default(autoincrement())
+  id           Int               @id @default(autoincrement())
   roadmap_id   Int?
   user_id      String
   user_exam_id Int?
   message      String
-  is_read      Boolean   @default(false)
-  created_at   DateTime  @default(now())
-  dismissed_at  DateTime?
-  type         NotificationType? 
-  user         User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
-  roadmap      Roadmap?  @relation(fields: [roadmap_id], references: [id], onDelete: Cascade)
-  userExam     UserExam? @relation(fields: [user_exam_id], references: [id], onDelete: Cascade)
+  is_read      Boolean           @default(false)
+  created_at   DateTime          @default(now())
+  dismissed_at DateTime?
+  type         NotificationType?
+  user         User              @relation(fields: [user_id], references: [id], onDelete: Cascade)
+  roadmap      Roadmap?          @relation(fields: [roadmap_id], references: [id], onDelete: Cascade)
+  userExam     UserExam?         @relation(fields: [user_exam_id], references: [id], onDelete: Cascade)
 }
 
 model Resource {
@@ -343,6 +344,13 @@ enum RoadmapStatus {
   pending
   in_progress
   completed
+  failed
+}
+
+enum TestGenerationStatus {
+  pending
+  generating
+  generated
   failed
 }
 

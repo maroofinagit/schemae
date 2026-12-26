@@ -378,6 +378,13 @@ export type EnumTestTypeFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumTestTypeFilter<$PrismaModel> | $Enums.TestType
 }
 
+export type EnumTestGenerationStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.TestGenerationStatus | Prisma.EnumTestGenerationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.TestGenerationStatus[] | Prisma.ListEnumTestGenerationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TestGenerationStatus[] | Prisma.ListEnumTestGenerationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTestGenerationStatusFilter<$PrismaModel> | $Enums.TestGenerationStatus
+}
+
 export type EnumTestTypeWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.TestType | Prisma.EnumTestTypeFieldRefInput<$PrismaModel>
   in?: $Enums.TestType[] | Prisma.ListEnumTestTypeFieldRefInput<$PrismaModel>
@@ -386,6 +393,16 @@ export type EnumTestTypeWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumTestTypeFilter<$PrismaModel>
   _max?: Prisma.NestedEnumTestTypeFilter<$PrismaModel>
+}
+
+export type EnumTestGenerationStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TestGenerationStatus | Prisma.EnumTestGenerationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.TestGenerationStatus[] | Prisma.ListEnumTestGenerationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TestGenerationStatus[] | Prisma.ListEnumTestGenerationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTestGenerationStatusWithAggregatesFilter<$PrismaModel> | $Enums.TestGenerationStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTestGenerationStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTestGenerationStatusFilter<$PrismaModel>
 }
 
 export type JsonFilter<$PrismaModel = never> =
@@ -801,6 +818,13 @@ export type NestedEnumTestTypeFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumTestTypeFilter<$PrismaModel> | $Enums.TestType
 }
 
+export type NestedEnumTestGenerationStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.TestGenerationStatus | Prisma.EnumTestGenerationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.TestGenerationStatus[] | Prisma.ListEnumTestGenerationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TestGenerationStatus[] | Prisma.ListEnumTestGenerationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTestGenerationStatusFilter<$PrismaModel> | $Enums.TestGenerationStatus
+}
+
 export type NestedEnumTestTypeWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.TestType | Prisma.EnumTestTypeFieldRefInput<$PrismaModel>
   in?: $Enums.TestType[] | Prisma.ListEnumTestTypeFieldRefInput<$PrismaModel>
@@ -809,6 +833,16 @@ export type NestedEnumTestTypeWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumTestTypeFilter<$PrismaModel>
   _max?: Prisma.NestedEnumTestTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumTestGenerationStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.TestGenerationStatus | Prisma.EnumTestGenerationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.TestGenerationStatus[] | Prisma.ListEnumTestGenerationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.TestGenerationStatus[] | Prisma.ListEnumTestGenerationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumTestGenerationStatusWithAggregatesFilter<$PrismaModel> | $Enums.TestGenerationStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumTestGenerationStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumTestGenerationStatusFilter<$PrismaModel>
 }
 
 export type NestedJsonFilter<$PrismaModel = never> =

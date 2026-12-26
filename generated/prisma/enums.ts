@@ -55,6 +55,16 @@ export const RoadmapStatus = {
 export type RoadmapStatus = (typeof RoadmapStatus)[keyof typeof RoadmapStatus]
 
 
+export const TestGenerationStatus = {
+  pending: 'pending',
+  generating: 'generating',
+  generated: 'generated',
+  failed: 'failed'
+} as const
+
+export type TestGenerationStatus = (typeof TestGenerationStatus)[keyof typeof TestGenerationStatus]
+
+
 export const NotificationType = {
   ROADMAP: 'ROADMAP',
   TEST: 'TEST',

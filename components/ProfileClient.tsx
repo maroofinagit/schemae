@@ -3,7 +3,7 @@
 import { format } from "date-fns";
 import ProfileImageUploader from "@/components/ProfilePicUpdater";
 import { useEffect, useState } from "react";
-import { CheckCircle2, ChevronUp, ShieldCheck, X } from "lucide-react";
+import { CheckCircle2, ChevronUp, Loader, ShieldCheck, X } from "lucide-react";
 import { Button } from "./ui/button";
 import { dismissNotification, markNotificationAsRead, ProfileUserType } from "@/app/actions/action";
 import { toast } from "sonner";
@@ -36,6 +36,8 @@ export default function ProfilePage({ user }: { user: ProfileUserType }) {
     const { soundEnabled } = useUser();
     const [notifications, setNotifications] = useState(user.notifications);
     const [showAllNotifications, setShowAllNotifications] = useState(false);
+    const [isReadingNotification, setIsReadingNotification] = useState(false);
+    const [selectedNotification, setSelectedNotification] = useState<number | null>(null);
 
     const getNotificationIcon = (type: string | null) => {
         if (!type) return BellRing;
@@ -63,10 +65,13 @@ export default function ProfilePage({ user }: { user: ProfileUserType }) {
 
     const handleNotification = async (id: number) => {
         try {
-            const result = await markNotificationAsRead(id);
-            if (!result.success) {
-                throw new Error("Failed to mark notification as read");
-            }
+            setIsReadingNotification(true);
+            setSelectedNotification(id);
+            // const result = await markNotificationAsRead(id);
+            // if (!result.success) {
+            //     throw new Error("Failed to mark notification as read");
+            // }
+            await new Promise((resolve) => setTimeout(resolve, 10000));
             setNotifications((prev: any) =>
                 prev.map((n: any) => (n.id === id ? { ...n, is_read: true } : n))
             );
@@ -80,6 +85,10 @@ export default function ProfilePage({ user }: { user: ProfileUserType }) {
                 playError();
             }
             toast.error("Failed to mark notification as read");
+        }
+        finally {
+            setIsReadingNotification(false);
+            setSelectedNotification(null);
         }
     }
 
@@ -394,6 +403,7 @@ export default function ProfilePage({ user }: { user: ProfileUserType }) {
                                                         variant="ghost"
                                                         className="size-8 text-slate-800 hover:text-red-600 hover:bg-red-100 cursor-pointer rounded-full"
                                                         onClick={() => handleDismissNotification(n.id)}
+                                                        disabled={isReadingNotification}
                                                         title="Dismiss notification"
                                                     >
                                                         <X className="size-4" />
@@ -403,9 +413,11 @@ export default function ProfilePage({ user }: { user: ProfileUserType }) {
                                                 <Button
                                                     size="sm"
                                                     variant="outline"
-                                                    className="cursor-pointer text-xs md:text-sm hover:bg-blue-600 hover:text-white"
+                                                    className="cursor-pointer text-xs md:text-sm hover:bg-blue-600 hover:text-white disabled:cursor-not-allowed"
                                                     onClick={() => handleNotification(n.id)}
+                                                    disabled={isReadingNotification}
                                                 >
+                                                    <Loader className={`size-4 mr-2 ${selectedNotification === n.id && isReadingNotification ? "animate-spin" : "hidden"}`} />
                                                     Mark as Read
                                                 </Button>
                                             )}
@@ -482,6 +494,7 @@ export default function ProfilePage({ user }: { user: ProfileUserType }) {
                                                             variant="ghost"
                                                             className="size-8 text-slate-400 hover:text-red-600 hover:bg-red-100 cursor-pointer rounded-full"
                                                             onClick={() => handleDismissNotification(n.id)}
+                                                            disabled={isReadingNotification}
                                                             title="Dismiss notification"
                                                         >
                                                             <X className="size-4" />
@@ -491,9 +504,11 @@ export default function ProfilePage({ user }: { user: ProfileUserType }) {
                                                     <Button
                                                         size="sm"
                                                         variant="outline"
-                                                        className="cursor-pointer text-xs md:text-sm hover:bg-blue-600 hover:text-white"
+                                                        className="cursor-pointer text-xs md:text-sm hover:bg-blue-600 hover:text-white disabled:cursor-not-allowed"
                                                         onClick={() => handleNotification(n.id)}
+                                                        disabled={isReadingNotification}
                                                     >
+                                                        <Loader className={`size-4 mr-2 ${selectedNotification === n.id && isReadingNotification ? "animate-spin" : "hidden"}`} />
                                                         Mark as Read
                                                     </Button>
                                                 )}

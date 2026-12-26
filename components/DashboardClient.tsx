@@ -52,6 +52,7 @@ import {
     Award,
     BadgeCheck,
     BookOpen,
+    Brain,
     CircleX,
     ClipboardCheck,
     Clock3,
@@ -192,7 +193,7 @@ export default function DashboardAnalytics({
 
     const totalTests = exam?.tests?.length ?? 0;
 
-    const testsGenerated = exam?.tests?.filter((t) => t.isGenerated).length ?? 0;
+    const testsGenerated = exam?.tests?.filter((t) => t.status === "generated").length ?? 0;
 
     const testsAttempted = exam?.tests?.filter((t) => t.attempt).length ?? 0;
 
@@ -388,14 +389,30 @@ export default function DashboardAnalytics({
         messages: string[],
         interval = 5000
     ) {
-        let index = 0;
+        let messageIndex = 0;
+        let elapsedSeconds = 0;
 
-        setLoadingMessage(messages[index]);
+        setLoadingMessage(messages[messageIndex]);
+        setProgress(20);
 
         const id = setInterval(() => {
-            index = (index + 1) % messages.length;
-            setLoadingMessage(messages[index]);
-        }, interval);
+            elapsedSeconds++;
+
+            // Gradually increase from 20% to 40% over 3 minutes
+            const nextProgress = Math.min(
+                40,
+                20 + Math.floor(elapsedSeconds / 180) * 20
+            );
+
+            setProgress(Number(nextProgress.toFixed(1)));
+
+            // Change message every 5 seconds
+            if (elapsedSeconds % (interval / 1000) === 0) {
+                messageIndex = (messageIndex + 1) % messages.length;
+                setLoadingMessage(messages[messageIndex]);
+            }
+
+        }, 1000);
 
         return id;
     }
@@ -483,75 +500,75 @@ export default function DashboardAnalytics({
                 setLoadingMessage(
                     "🎯 Roadmap ready! Redirecting to your dashboard..."
                 );
-                
+
                 setRegenerating(false);
                 router.replace(`/dashboard/roadmap/${selectedId}`);
             }
 
             // Generation failed
             if (data.type === "error") {
-                    eventSource.close();
+                eventSource.close();
 
-                    if (soundEnabled) {
-                        playError();
-                    }
-
-                    // Extract the actual error details from the stream.
-                    const errorMessage =
-                        typeof data.error === "string"
-                            ? data.error
-                            : data.error?.message ??
-                            data.message ??
-                            "Unknown error";
-
-                    const status =
-                        data.status ??
-                        data.error?.status ??
-                        data.error?.code;
-
-                    const failureReason =
-                        data.failureReason ??
-                        data.error?.failureReason;
-
-                    // Log complete details for debugging.
-                    console.error("Roadmap generation failed:", {
-                        status,
-                        failureReason,
-                        errorMessage,
-                        errorData: data,
-                    });
-
-                    // Display a meaningful message to the user.
-                    let userMessage = "Failed to generate roadmap.";
-
-                    if (status === 429 || status === 503 ||
-                        failureReason === "RATE_LIMITED" ||
-                        failureReason === "MODEL_UNAVAILABLE") {
-                        userMessage =
-                            "All AI models are currently unavailable. Please try again later.";
-                    } else if (failureReason === "DATABASE_ERROR") {
-                        userMessage =
-                            "A database error occurred while generating your roadmap.";
-                    } else if (failureReason === "INVALID_ROADMAP_SCHEMA") {
-                        userMessage =
-                            "The AI generated an invalid roadmap. Please try again.";
-                    } else if (failureReason === "INVALID_AI_JSON") {
-                        userMessage =
-                            "The AI returned an invalid response. Please try again.";
-                    }
-
-                    toast.error(userMessage, {
-                        duration: 5000,
-                    });
-
-                    setLoadingMessage(
-                        "Roadmap generation failed. Redirecting to dashboard..."
-                    );
-
-                    setTimeout(() => {
-                        router.replace("/dashboard");
-                    }, 5000);
+                if (soundEnabled) {
+                    playError();
                 }
+
+                // Extract the actual error details from the stream.
+                const errorMessage =
+                    typeof data.error === "string"
+                        ? data.error
+                        : data.error?.message ??
+                        data.message ??
+                        "Unknown error";
+
+                const status =
+                    data.status ??
+                    data.error?.status ??
+                    data.error?.code;
+
+                const failureReason =
+                    data.failureReason ??
+                    data.error?.failureReason;
+
+                // Log complete details for debugging.
+                console.error("Roadmap generation failed:", {
+                    status,
+                    failureReason,
+                    errorMessage,
+                    errorData: data,
+                });
+
+                // Display a meaningful message to the user.
+                let userMessage = "Failed to generate roadmap.";
+
+                if (status === 429 || status === 503 ||
+                    failureReason === "RATE_LIMITED" ||
+                    failureReason === "MODEL_UNAVAILABLE") {
+                    userMessage =
+                        "All AI models are currently unavailable. Please try again later.";
+                } else if (failureReason === "DATABASE_ERROR") {
+                    userMessage =
+                        "A database error occurred while generating your roadmap.";
+                } else if (failureReason === "INVALID_ROADMAP_SCHEMA") {
+                    userMessage =
+                        "The AI generated an invalid roadmap. Please try again.";
+                } else if (failureReason === "INVALID_AI_JSON") {
+                    userMessage =
+                        "The AI returned an invalid response. Please try again.";
+                }
+
+                toast.error(userMessage, {
+                    duration: 5000,
+                });
+
+                setLoadingMessage(
+                    "Roadmap generation failed. Redirecting to dashboard..."
+                );
+
+                setTimeout(() => {
+                    router.replace("/dashboard");
+                }, 5000);
+            }
         };
 
         // 4️⃣ Connection-level error
@@ -740,7 +757,21 @@ export default function DashboardAnalytics({
                         </div>
 
                         <div className="flex justify-center">
-                            <div className="h-10 aspect-square rounded-full border-4 border-blue-600 border-t-transparent animate-spin" />
+                            <div className="relative flex items-center justify-center h-16 w-16">
+
+                                {/* Outer rotating ring */}
+                                <div className="absolute inset-0 rounded-full border-2 border-blue-500/20 border-t-blue-600 animate-spin" />
+
+                                {/* Soft glow */}
+                                <div className="absolute inset-2 rounded-full bg-blue-500/10 animate-pulse" />
+
+                                {/* AI icon */}
+                                <Brain
+                                    className="relative h-7 w-7 text-blue-600 animate-pulse"
+                                    strokeWidth={1.8}
+                                />
+
+                            </div>
                         </div>
 
                         <div className="flex items-center justify-center gap-2 text-sm text-gray-500">
@@ -774,7 +805,12 @@ export default function DashboardAnalytics({
 
                             <div className="h-2 w-full overflow-hidden rounded-full bg-gray-100">
                                 <div
-                                    className="h-full rounded-full bg-blue-600 transition-all duration-500 ease-out"
+                                    className={`h-full rounded-full transition-all duration-500 ease-out ${progress <= 20
+                                            ? "bg-blue-600"
+                                            : progress < 40
+                                                ? "bg-yellow-500"
+                                                : "bg-green-600"
+                                        }`}
                                     style={{
                                         width: `${progress}%`,
                                     }}
