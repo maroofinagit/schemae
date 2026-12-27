@@ -578,7 +578,7 @@ function TestCard({
                     <Button
                         onClick={() => setSelectedTest(test)}
                         disabled={true}
-                        className={cn(" disabled:cursor-not-allowed", test.status === 'GENERATING' ? "bg-yellow-500 text-white" : "disabled:bg-red-700 disabled:text-white")}
+                        className={cn("disabled:opacity-100", test.status === 'GENERATING' ? "bg-yellow-500 text-white" : "disabled:bg-red-700 disabled:text-white")}
                     >
                         {test.status === 'GENERATING'
                             ? 'GENERATING...'

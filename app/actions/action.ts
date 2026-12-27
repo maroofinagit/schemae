@@ -1468,6 +1468,82 @@ export async function dismissNotification(notificationId: number) {
     }
 }
 
+export async function dismissAllNotifications(notificationIds: number[]) {
+    try {
+
+        const session = await auth.api.getSession({
+            headers: await headers(),
+        });
+
+        if (!session?.session) {
+            return { success: false, message: "Unauthorized" };
+        }
+
+        const userId = session.session.userId;
+
+        await db.notification.updateMany({
+            where: {
+                id: { in: notificationIds },
+                user_id: userId,
+                is_read: true,
+                dismissed_at: null,
+            },
+            data: {
+                dismissed_at: new Date(),
+            },
+        });
+
+        updateTag(`profileData-${userId}`);
+        updateTag(`notifications-${userId}`);
+        revalidatePath("/profile");
+        revalidatePath("/");
+
+        return { success: true };
+
+    } catch (error) {
+        console.error("Error dismissing all notifications:", error);
+        return { success: false };
+    }
+}
+
+export async function markAllNotificationsAsRead(notificationIds: number[]) {
+    try {
+
+        const session = await auth.api.getSession({
+            headers: await headers(),
+        });
+
+        if (!session?.session) {
+            return { success: false, message: "Unauthorized" };
+        }
+
+        const userId = session.session.userId;
+
+        await db.notification.updateMany({
+            where: {
+                id: { in: notificationIds },
+                user_id: userId,
+                is_read: false,
+                dismissed_at: null,
+            },
+            data: {
+                is_read: true,
+            },
+        });
+
+        updateTag(`profileData-${userId}`);
+        updateTag(`notifications-${userId}`);
+        revalidatePath("/profile");
+        revalidatePath("/");
+
+        return { success: true };
+
+    } catch (error) {
+        console.error("Error marking all notifications as read:", error);
+        return { success: false };
+    }
+}
+
 export type ProfileUserType = NonNullable<Awaited<ReturnType<typeof getProfileData>>>;
 
 

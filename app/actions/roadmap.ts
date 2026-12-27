@@ -32,7 +32,6 @@ export async function generateWithFallback(prompt: string, onProgress: (event: P
     const aiEndProgress = 35;
 
     const totalAttempts = MODELS.length * 2;
-    const TIMEOUT_MS = 3 * 60 * 1000; // 180 seconds
 
     let attemptNumber = 0;
 
@@ -70,15 +69,6 @@ export async function generateWithFallback(prompt: string, onProgress: (event: P
                     await ai.models.generateContent({
                         model,
                         contents: prompt,
-                        config: {
-                            temperature: 0.4,
-                            topP: 0.9,
-                            topK: 40,
-                            maxOutputTokens: 8192,
-                            httpOptions: {
-                                timeout: TIMEOUT_MS,
-                            },
-                        },
                     });
 
                 console.log(

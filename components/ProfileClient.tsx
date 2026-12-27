@@ -5,7 +5,7 @@ import ProfileImageUploader from "@/components/ProfilePicUpdater";
 import { useEffect, useState } from "react";
 import { CheckCircle2, ChevronUp, Loader, ShieldCheck, X } from "lucide-react";
 import { Button } from "./ui/button";
-import { dismissNotification, markNotificationAsRead, ProfileUserType } from "@/app/actions/action";
+import { dismissAllNotifications, dismissNotification, markAllNotificationsAsRead, markNotificationAsRead, ProfileUserType } from "@/app/actions/action";
 import { toast } from "sonner";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -39,8 +39,11 @@ export default function ProfilePage({ user }: { user: ProfileUserType }) {
     const [showAllNotifications, setShowAllNotifications] = useState(false);
     const [isReadingNotification, setIsReadingNotification] = useState(false);
     const [selectedNotification, setSelectedNotification] = useState<number | null>(null);
+    const [markingAllAsRead, setMarkingAllAsRead] = useState(false);
+    const [dismissingAllRead, setDismissingAllRead] = useState(false);
+
     const {
-        decrementUnreadNotificationsCount,
+        decrementUnreadNotificationsCount, markAllNotificationsAsReadStore
     } = useNotificationStore();
 
     const getNotificationIcon = (type: string | null) => {
@@ -135,6 +138,75 @@ export default function ProfilePage({ user }: { user: ProfileUserType }) {
             if (soundEnabled) {
                 playError();
             }
+        }
+    };
+
+    const handleMarkAllAsRead = async () => {
+        try {
+            setMarkingAllAsRead(true);
+
+            const unreadNotIds: number[] = notifications.filter((n: any) => !n.is_read).map((n: any) => n.id);
+
+            const results = await markAllNotificationsAsRead(unreadNotIds);
+
+            if (results.success === false) {
+                throw new Error(results.message || "Failed to mark all notifications as read");
+            }
+
+            setNotifications((prev: any) =>
+                prev.map((n: any) => ({ ...n, is_read: true }))
+            );
+
+            markAllNotificationsAsReadStore();
+
+            if (soundEnabled) {
+                playNotification();
+            }
+            toast.success("All notifications marked as read", {
+                duration: 1500,
+            });
+        } catch (error) {
+            console.error("Error marking all notifications as read:", error);
+            if (soundEnabled) {
+                playError();
+            }
+            toast.error("Failed to mark all notifications as read");
+        } finally {
+            setMarkingAllAsRead(false);
+        }
+    };
+
+    const handleDismissAllRead = async () => {
+        try {
+
+            setDismissingAllRead(true);
+
+            const readNotIds: number[] = notifications.filter((n: any) => n.is_read).map((n: any) => n.id);
+
+            const results = await dismissAllNotifications(readNotIds);
+
+            if (results.success === false) {
+                throw new Error(results.message || "Failed to dismiss all read notifications");
+            }
+
+            setNotifications((prev: any) =>
+                prev.filter((n: any) => !n.is_read)
+            );
+
+            if (soundEnabled) {
+                playNotification();
+            }
+            toast.success("All read notifications dismissed", {
+                duration: 1500,
+            });
+        } catch (error) {
+            console.error("Error dismissing all read notifications:", error);
+            if (soundEnabled) {
+                playError();
+            }
+            toast.error("Failed to dismiss all read notifications");
+        } finally {
+            setDismissingAllRead(false);
         }
     };
 
@@ -320,24 +392,45 @@ export default function ProfilePage({ user }: { user: ProfileUserType }) {
                             Recent Activity
                         </h2>
 
-                        {remainingNotifications.length > 0 && (
+                        <div className="flex md:flex-row flex-col gap-4 items-center">
                             <Button
-
                                 size="sm"
-                                className="cursor-pointer bg-gray-100 hover:bg-gray-400 text-gray-700 hover:text-white transition-all duration-300"
-                                onClick={() =>
-                                    setShowAllNotifications((prev) => !prev)
-                                }
+                                disabled={notifications.filter((n: any) => !n.is_read).length === 0 || markingAllAsRead || dismissingAllRead}
+                                className="cursor-pointer text-xs md:text-sm bg-gray-100 hover:bg-blue-600 text-gray-700 hover:text-white transition-all duration-300"
+                                onClick={handleMarkAllAsRead}
                             >
-                                {showAllNotifications
-                                    ?
-                                    <div className="flex items-center gap-2">
-                                        <span className="text-xs md:text-sm">View Less</span>
-                                        <ChevronUp className="size-4 md:size-5" />
-                                    </div>
-                                    : `View More (${remainingNotifications.length})`}
+                                Mark All as Read
                             </Button>
-                        )}
+
+                            <Button
+                                size="sm"
+                                disabled={notifications.filter((n: any) => n.is_read).length === 0 || markingAllAsRead || dismissingAllRead}
+                                className="cursor-pointer text-xs md:text-sm bg-gray-100 hover:bg-green-600 text-gray-700 hover:text-white transition-all duration-300"
+                                onClick={handleDismissAllRead}
+                            >
+                                Dismiss All Read
+                            </Button>
+
+                            {remainingNotifications.length > 0 && (
+                                <Button
+                                    disabled={markingAllAsRead || dismissingAllRead}
+                                    size="sm"
+                                    className="cursor-pointer bg-gray-100 hover:bg-gray-600 text-gray-700 hover:text-white transition-all duration-300"
+                                    onClick={() =>
+                                        setShowAllNotifications((prev) => !prev)
+                                    }
+                                >
+                                    {showAllNotifications
+                                        ?
+                                        <div className="flex items-center gap-2">
+                                            <span className="text-xs md:text-sm">View Less</span>
+                                            <ChevronUp className="size-4 md:size-5" />
+                                        </div>
+                                        : `View More (${remainingNotifications.length})`}
+                                </Button>
+                            )}
+
+                        </div>
                     </div>
 
                     <p className="text-sm text-muted-foreground">
@@ -414,7 +507,7 @@ export default function ProfilePage({ user }: { user: ProfileUserType }) {
                                                         variant="ghost"
                                                         className="size-8 text-slate-800 hover:text-red-600 hover:bg-red-100 cursor-pointer rounded-full"
                                                         onClick={() => handleDismissNotification(n.id)}
-                                                        disabled={isReadingNotification}
+                                                        disabled={isReadingNotification || markingAllAsRead || dismissingAllRead}
                                                         title="Dismiss notification"
                                                     >
                                                         <X className="size-4" />
@@ -426,7 +519,7 @@ export default function ProfilePage({ user }: { user: ProfileUserType }) {
                                                     variant="outline"
                                                     className="cursor-pointer text-xs md:text-sm hover:bg-blue-600 hover:text-white disabled:cursor-not-allowed"
                                                     onClick={() => handleNotification(n.id)}
-                                                    disabled={isReadingNotification}
+                                                    disabled={isReadingNotification || markingAllAsRead || dismissingAllRead}
                                                 >
                                                     <Loader className={`size-4 mr-2 ${selectedNotification === n.id && isReadingNotification ? "animate-spin" : "hidden"}`} />
                                                     Mark as Read
@@ -505,7 +598,7 @@ export default function ProfilePage({ user }: { user: ProfileUserType }) {
                                                             variant="ghost"
                                                             className="size-8 text-slate-400 hover:text-red-600 hover:bg-red-100 cursor-pointer rounded-full"
                                                             onClick={() => handleDismissNotification(n.id)}
-                                                            disabled={isReadingNotification}
+                                                            disabled={isReadingNotification || markingAllAsRead || dismissingAllRead}
                                                             title="Dismiss notification"
                                                         >
                                                             <X className="size-4" />
@@ -517,7 +610,7 @@ export default function ProfilePage({ user }: { user: ProfileUserType }) {
                                                         variant="outline"
                                                         className="cursor-pointer text-xs md:text-sm hover:bg-blue-600 hover:text-white disabled:cursor-not-allowed"
                                                         onClick={() => handleNotification(n.id)}
-                                                        disabled={isReadingNotification}
+                                                        disabled={isReadingNotification || markingAllAsRead || dismissingAllRead}
                                                     >
                                                         <Loader className={`size-4 mr-2 ${selectedNotification === n.id && isReadingNotification ? "animate-spin" : "hidden"}`} />
                                                         Mark as Read
@@ -583,6 +676,7 @@ export default function ProfilePage({ user }: { user: ProfileUserType }) {
 
                         <Button
                             asChild
+                            disabled={markingAllAsRead || dismissingAllRead}
                             className="cursor-pointer text-base rounded-lg font-semibold border bg-transparent border-green-600 hover:bg-green-700 px-6 py-2 text-green-600 hover:text-white transition-all duration-300 hidden md:flex"
                         >
                             <Link href="/profile/settings">

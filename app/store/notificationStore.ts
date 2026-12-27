@@ -6,6 +6,7 @@ type NotificationStore = {
     setUnreadNotificationsCount: (count: number) => void;
     decrementUnreadNotificationsCount: () => void;
     resetUnreadNotificationsCount: () => void;
+    markAllNotificationsAsReadStore: () => void;
 };
 
 export const useNotificationStore = create<NotificationStore>((set) => ({
@@ -23,5 +24,8 @@ export const useNotificationStore = create<NotificationStore>((set) => ({
         })),
 
     resetUnreadNotificationsCount: () =>
+        set({ unreadNotificationsCount: 0 }),
+
+    markAllNotificationsAsReadStore: () =>
         set({ unreadNotificationsCount: 0 }),
 }));
