@@ -63,8 +63,10 @@ export function HorStreak({
         lastActive !== null &&
         isSameDay(lastActive, todayStart);
 
+    const isNoteSubmitted = streak?.todayStudyNote ? true : false;
+
     const [isSubmitted, setIsSubmitted] = useState(
-        isTodayLastActive && Boolean(streak?.todayStudyNote)
+        false
     );
 
     const longestStreak = streak?.longestStreak ?? 0;
@@ -89,11 +91,6 @@ export function HorStreak({
     const incomingMilestone = MILESTONES.find(
         (milestone) => milestone.days > currentStreak
     );
-
-    // Days remaining until the next milestone
-    const daysUntilMilestone = incomingMilestone
-        ? incomingMilestone.days - currentStreak
-        : 0;
 
     // Build the current week, starting Monday.
     const weekStart = startOfWeek(todayStart, {
@@ -146,7 +143,7 @@ export function HorStreak({
     }
 
     console.log("Today's Study Note:", streak.todayStudyNote);
-    console.log("Is Submitted:", isSubmitted);
+    console.log("Note Submitted:", isNoteSubmitted);
     console.log("Is Today Last Active:", isTodayLastActive);
 
     return (
@@ -285,82 +282,81 @@ export function HorStreak({
                 </div>
 
                 {/* Daily Study Check-in */}
-                {(!isTodayLastActive || (isTodayLastActive && streak?.todayStudyNote)) && (
+                {!isTodayLastActive ? (
                     <div className="mt-7 border-t pt-5">
-                        {!isSubmitted ? (
-                            <div className="rounded-xl border bg-muted/20 p-4 sm:p-5">
-                                <div className="flex gap-3 items-center">
-                                    <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-orange-500/10 text-orange-500">
-                                        <BookOpen className="size-5" />
-                                    </div>
-
-                                    <h3 className=" font-medium text-muted-foreground">
-                                        Didn't complete a task or test today?
-                                        That's okay! Tell us what you revised
-                                        or studied to maintain your streak.                                        </h3>
-
+                        <div className="rounded-xl border bg-muted/20 p-4 sm:p-5">
+                            <div className="flex items-center gap-3">
+                                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-orange-500/10 text-orange-500">
+                                    <BookOpen className="size-5" />
                                 </div>
 
-                                <form
-                                    onSubmit={handleCheckIn}
-                                    className="mt-4 flex items-center gap-2"
-                                >
-                                    <input
-                                        type="text"
-                                        value={studyNote}
-                                        onChange={(e) =>
-                                            setStudyNote(e.target.value.slice(0, 120))
-                                        }
-                                        maxLength={120}
-                                        placeholder="e.g. Revised binary search and practiced Java DSA..."
-                                        className={cn(
-                                            "h-10 min-w-0 flex-1 rounded-xl border border-gray-400 bg-background px-3 text-sm outline-none transition-all",
-                                            "placeholder:text-muted-foreground/60",
-                                        )}
-                                    />
-
-                                    <button
-                                        type="submit"
-                                        disabled={!studyNote.trim()}
-                                        className="flex h-10 shrink-0 items-center gap-2 rounded-xl bg-primary px-3.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer"
-                                    >
-                                        <Send className="size-3.5" />
-                                        <span className="hidden sm:inline">
-                                            Submit
-                                        </span>
-                                    </button>
-                                </form>
-
-                                <div className="mt-2 flex justify-end">
-                                    <span className="text-[10px] tabular-nums text-muted-foreground">
-                                        {studyNote.length}/120
-                                    </span>
-                                </div>
+                                <h3 className="font-medium text-muted-foreground">
+                                    Didn't complete a task or test today?
+                                    That's okay! Tell us what you revised
+                                    or studied to maintain your streak.
+                                </h3>
                             </div>
-                        ) : (
-                            <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/4 p-4 sm:p-5">
-                                <div className="flex items-center gap-3">
-                                    <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500">
-                                        <CheckCircle2 className="size-5" />
-                                    </div>
 
-                                    <div className="min-w-0 flex-1">
-                                        <div className="flex items-center gap-2">
-                                            <h3 className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">
-                                                Streak maintained!
-                                            </h3>
-                                            <Sparkles className="size-3.5 text-emerald-500" />
-                                        </div>
+                            <form
+                                onSubmit={handleCheckIn}
+                                className="mt-4 flex items-center gap-2"
+                            >
+                                <input
+                                    type="text"
+                                    value={studyNote}
+                                    onChange={(e) =>
+                                        setStudyNote(e.target.value.slice(0, 120))
+                                    }
+                                    maxLength={120}
+                                    placeholder="e.g. Revised binary search and practiced Java DSA..."
+                                    className={cn(
+                                        "h-10 min-w-0 flex-1 rounded-xl border border-gray-400 bg-background px-3 text-sm outline-none transition-all",
+                                        "placeholder:text-muted-foreground/60",
+                                    )}
+                                />
 
-                                        <p className="mt-1 text-xs text-muted-foreground">
-                                            Your learning effort for today counts.
-                                            Keep showing up!
-                                        </p>
-                                    </div>
+                                <button
+                                    type="submit"
+                                    disabled={!studyNote.trim()}
+                                    className="flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-xl bg-primary px-3.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-40"
+                                >
+                                    <Send className="size-3.5" />
+                                    <span className="hidden sm:inline">Submit</span>
+                                </button>
+                            </form>
 
-                                    <Flame className="size-5 shrink-0 fill-orange-500 text-orange-500" />
+                            <div className="mt-2 flex justify-end">
+                                <span className="text-[10px] tabular-nums text-muted-foreground">
+                                    {studyNote.length}/120
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                ) : (
+                    <div className="mt-7 border-t pt-5">
+                        <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/4 p-4 sm:p-5">
+                            <div className="flex items-center gap-3">
+                                <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500">
+                                    <CheckCircle2 className="size-5" />
                                 </div>
 
+                                <div className="min-w-0 flex-1">
+                                    <div className="flex items-center gap-2">
+                                        <h3 className="text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+                                            Streak maintained!
+                                        </h3>
+                                        <Sparkles className="size-3.5 text-emerald-500" />
+                                    </div>
+
+                                    <p className="mt-1 text-xs text-muted-foreground">
+                                        Your learning effort for today counts. Keep showing up!
+                                    </p>
+                                </div>
+
+                                <Flame className="size-5 shrink-0 fill-orange-500 text-orange-500" />
+                            </div>
+
+                            {isNoteSubmitted && (
                                 <div className="mt-3 rounded-lg border border-emerald-500/10 bg-background/60 px-3 py-2.5">
                                     <p className="text-[10px] text-muted-foreground">
                                         Today's learning note
@@ -369,8 +365,8 @@ export function HorStreak({
                                         {studyNote}
                                     </p>
                                 </div>
-                            </div>
-                        )}
+                            )}
+                        </div>
                     </div>
                 )}
 
