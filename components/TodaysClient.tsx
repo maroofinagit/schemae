@@ -408,7 +408,7 @@ export default function TodaysClient({ todaysTasks }: { todaysTasks: any[] }) {
                         />
                     </motion.div>
                     
-                    <HorStreak showCheckIn={false} />
+                    <HorStreak />
 
                     {tasks.length === 0 ? (
                         <Card className="border-gray-300">
