@@ -21,6 +21,7 @@ import { useUser } from "@/app/context/userContext";
 import Link from "next/link";
 import { HorStreak } from "./HorStreak";
 import { useNotificationStore } from "@/app/store/notificationStore";
+import StreakShare from "./ShareStreak";
 
 
 export default function TodaysClient({ todaysTasks }: { todaysTasks: any[] }) {
@@ -344,25 +345,31 @@ export default function TodaysClient({ todaysTasks }: { todaysTasks: any[] }) {
             <section>
                 <div className="md:block hidden min-h-screen space-y-6 pb-12 max-w-7xl mx-auto md:pt-36 pt-20 px-12">
                     {/* Hero */}
-                    <div className="space-y-2">
-                        <div className="flex gap-2 flex-col">
-                            <span className="text-lg font-medium text-muted-foreground">
-                                {greeting},
-                            </span>
+                    <div className="space-y-2 flex justify-between items-center">
+                        <div>
+                            <div className="flex gap-2 flex-col">
+                                <span className="text-lg font-medium text-muted-foreground">
+                                    {greeting},
+                                </span>
 
-                            <h1 className="text-4xl font-bold tracking-tight">
-                                {name || "there"}
-                            </h1>
+                                <h1 className="text-4xl font-bold tracking-tight">
+                                    {name || "there"}
+                                </h1>
+                            </div>
+
+                            <p className="text-lg text-muted-foreground">
+                                Here's your study plan for today.
+                            </p>
+
+                            <div className="flex items-center gap-2 mt-4 text-sm text-muted-foreground">
+
+                                <CalendarDays className="h-4 w-4" />
+                                {formattedDate}
+                            </div>
+
                         </div>
 
-                        <p className="text-lg text-muted-foreground">
-                            Here's your study plan for today.
-                        </p>
-
-                        <div className="flex items-center gap-2 mt-4 text-sm text-muted-foreground">
-                            <CalendarDays className="h-4 w-4" />
-                            {formattedDate}
-                        </div>
+                        <StreakShare/>
                     </div>
 
                     {/* Overview Cards */}
@@ -400,8 +407,8 @@ export default function TodaysClient({ todaysTasks }: { todaysTasks: any[] }) {
                             icon={<CalendarDays className="size-8 text-blue-500" />}
                         />
                     </motion.div>
-
-                        <HorStreak/>
+                    
+                    <HorStreak />
 
                     {tasks.length === 0 ? (
                         <Card className="border-gray-300">

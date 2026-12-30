@@ -145,6 +145,10 @@ export function HorStreak({
         );
     }
 
+    console.log("Today's Study Note:", streak.todayStudyNote);
+    console.log("Is Submitted:", isSubmitted);
+    console.log("Is Today Last Active:", isTodayLastActive);
+
     return (
         <section
             className={cn(
@@ -205,14 +209,14 @@ export function HorStreak({
                                 </p>
                             </div>
 
-                            <div className="flex items-center gap-2">
-                                <Badge variant={isTodayLastActive ? "default" : "destructive"}>
+                            <div className="flex items-center gap-4">
+                                <Badge variant={isTodayLastActive ? "defaultMine" : "destructive"}>
                                     {isTodayLastActive
                                         ? "Streak Maintained!"
                                         : "Complete your streak today!"}
                                 </Badge>
 
-                                <span className="shrink-0 rounded-lg bg-green-100 px-2.5 py-1.5 text-xs font-semibold text-green-800">
+                                <span className="shrink-0 rounded-lg bg-green-700 px-2.5 py-1.5 text-xs font-semibold text-green-100">
                                     {format(weekStart, "MMM d")} – {format(weekDays[6], "MMM d")}
                                 </span>
                             </div>
@@ -442,7 +446,7 @@ export function HorStreak({
 
                     <Link
                         href="/dashboard/streaks"
-                        className="col-span-1 flex items-center justify-center gap-2 rounded-lg border-2 border-blue-800 bg-transparent font-semibold text-blue-800 transition-colors hover:bg-blue-800 hover:text-white sm:p-2 w-fit h-fit"
+                        className="col-span-1 flex items-center justify-center gap-2 rounded-lg border border-blue-800 bg-transparent font-semibold text-blue-800 transition-colors hover:bg-blue-800 hover:text-white sm:p-2 w-fit h-fit"
                     >
                         <Sparkles className="size-4" />
                         <span className="text-xs sm:text-sm">

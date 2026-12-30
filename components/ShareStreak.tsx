@@ -2,32 +2,28 @@
 
 import { useRef, useState } from "react";
 import { toBlob } from "html-to-image";
-import { Download, Share2 } from "lucide-react";
+import { Download, MessageCircle, Share2, Sparkles } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
     Dialog,
     DialogContent,
+    DialogDescription,
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
 
 import StreakShareCard from "./StreakShareCard";
-
-interface StreakShareProps {
-    currentStreak: number;
-    milestoneDays: number;
-    displayName?: string;
-}
+import { useUser } from "@/app/context/userContext";
+import { FaFacebook, FaInstagram, FaWhatsapp, FaX, FaXTwitter } from "react-icons/fa6";
 
 export default function StreakShare({
-    currentStreak,
-    milestoneDays,
-    displayName,
-}: StreakShareProps) {
+
+}) {
     const cardRef = useRef<HTMLDivElement>(null);
     const [open, setOpen] = useState(false);
     const [loading, setLoading] = useState(false);
+    const { studyRecap } = useUser();
 
     const generateImage = async () => {
         if (!cardRef.current) {
@@ -57,7 +53,7 @@ export default function StreakShare({
 
             const link = document.createElement("a");
             link.href = url;
-            link.download = `schemae-${milestoneDays}-day-streak.png`;
+            link.download = `schemae-${studyRecap?.streak.longest}-day-streak.png`;
             link.click();
 
             URL.revokeObjectURL(url);
@@ -76,7 +72,7 @@ export default function StreakShare({
 
             const file = new File(
                 [blob],
-                `schemae-${milestoneDays}-day-streak.png`,
+                `schemae-${studyRecap?.streak.longest}-day-streak.png`,
                 { type: "image/png" }
             );
 
@@ -87,7 +83,7 @@ export default function StreakShare({
                 await navigator.share({
                     files: [file],
                     title: "My Schemae achievement",
-                    text: `I unlocked a ${milestoneDays}-day learning streak!`,
+                    text: `I unlocked a ${studyRecap?.streak.longest}-day learning streak!`,
                 });
             } else {
                 // Fallback for unsupported browsers
@@ -95,7 +91,7 @@ export default function StreakShare({
                 const link = document.createElement("a");
 
                 link.href = url;
-                link.download = `schemae-${milestoneDays}-day-streak.png`;
+                link.download = `schemae-${studyRecap?.streak.longest}-day-streak.png`;
                 link.click();
 
                 URL.revokeObjectURL(url);
@@ -113,70 +109,83 @@ export default function StreakShare({
 
     return (
         <>
-            <Button onClick={() => setOpen(true)}>
-                <Share2 className="mr-2 size-4" />
+            <Button onClick={() => setOpen(true) } className="h-11 gap-2 cursor-pointer bg-transparent text-black border border-black hover:bg-black hover:text-white transition-colors duration-200 ease-in-out">
+                <Share2 className="mr-2 size-5" />
                 Share achievement
             </Button>
 
-            <Dialog open={open} onOpenChange={setOpen}>
-                <DialogContent className="max-w-md">
-                    <DialogHeader>
-                        <DialogTitle>
-                            Share your achievement
-                        </DialogTitle>
-                    </DialogHeader>
 
-                    {/* Preview */}
-                    <div className="mx-auto h-120 w-67.5 overflow-hidden rounded-xl border">
-                        <div
-                            style={{
-                                width: 1080,
-                                height: 1920,
-                                transform: "scale(0.25)",
-                                transformOrigin: "top left",
-                            }}
-                        >
-                            <StreakShareCard
-                                cardRef={{ current: null }}
-                                currentStreak={currentStreak}
-                                milestoneDays={milestoneDays}
-                                displayName={displayName}
-                            />
+
+            <Dialog open={open} onOpenChange={setOpen}>
+                <DialogContent className="max-w-lg gap-0 overflow-hidden">
+
+                    {/* Header */}
+                    <div className="px-2 pb-2 text-center">
+                        <DialogHeader className="space-y-1">
+                            <DialogTitle className="text-xl font-semibold">
+                                Your study recap
+                            </DialogTitle>
+                            <DialogDescription className="text-sm">
+                                Share your streak achievement with friends and family and celebrate your progress!
+                            </DialogDescription>
+                        </DialogHeader>
+                    </div>
+
+                    {/* Story Preview */}
+                    <div className="flex justify-center bg-muted/40 px-4 py-5">
+                        <div className="h-120 w-67.5 overflow-hidden rounded-xl bg-background shadow-lg ring-1 ring-border/50">
+                            <div
+                                style={{
+                                    width: 1080,
+                                    height: 1920,
+                                    transform: "scale(0.25)",
+                                    transformOrigin: "top left",
+                                }}
+                            >
+                                {studyRecap && (
+                                    <StreakShareCard recap={studyRecap} cardRef={cardRef} />
+                                )}
+                            </div>
                         </div>
                     </div>
 
                     {/* Actions */}
-                    <div className="flex gap-2">
-                        <Button
-                            className="flex-1"
-                            onClick={downloadImage}
-                            disabled={loading}
-                        >
-                            <Download className="mr-2 size-4" />
-                            Download
-                        </Button>
+                    <div className="px-6 pb-5 pt-5">
+                        <div className="flex items-center gap-3">
+                            <Button
+                                onClick={downloadImage}
+                                disabled={loading}
+                                className="h-11 flex-1 gap-2 cursor-pointer"
+                            >
+                                <Download className="size-4" />
+                                Download image
+                            </Button>
 
-                        <Button
-                            className="flex-1"
-                            onClick={shareImage}
-                            disabled={loading}
-                        >
-                            <Share2 className="mr-2 size-4" />
-                            Share
-                        </Button>
+                            <Button
+                               
+                                onClick={shareImage}
+                                disabled={loading}
+                                className="h-11 flex-1 gap-2 cursor-pointer bg-transparent text-black border border-black hover:bg-black hover:text-white transition-colors duration-200 ease-in-out"
+                            >
+                                <Share2 className="size-4" />
+                                Share
+                            </Button>
+                        </div>
+
+                        <div className="mt-6 flex items-center justify-center gap-x-8 text-muted-foreground">
+                            <FaInstagram className="size-6" />
+
+                            <FaWhatsapp className="size-6" />
+
+                            <FaFacebook className="size-6" />
+
+                            <FaXTwitter className="size-6" />
+                        </div>
                     </div>
                 </DialogContent>
             </Dialog>
 
-            {/* Actual 1080 × 1920 element used for PNG export */}
-            <div className="pointer-events-none fixed -left-500 top-0">
-                <StreakShareCard
-                    cardRef={cardRef}
-                    currentStreak={currentStreak}
-                    milestoneDays={milestoneDays}
-                    displayName={displayName}
-                />
-            </div>
+
         </>
     );
 }

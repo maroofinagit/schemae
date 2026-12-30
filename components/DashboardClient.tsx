@@ -76,6 +76,7 @@ import { playError, playNotification } from "@/app/lib/sound";
 import VisitMobile from "./VisitMobile";
 import { HorStreak } from "./HorStreak";
 import { useNotificationStore } from "@/app/store/notificationStore";
+import StreakShare from "./ShareStreak";
 
 type WeakTopic = {
     id: number;
@@ -833,26 +834,29 @@ export default function DashboardAnalytics({
                 <VisitMobile />
 
                 {/* Header */}
-                <div className="flex items-center gap-x-6">
-                    <Image
-                        src={dashboardUser?.image || "/avatar.png"}
-                        width={60}
-                        height={60}
-                        alt="User"
-                        className="rounded-full aspect-square w-10 md:w-15 object-cover object-center"
-                    />
-                    <div>
-                        <h1 className="md:text-2xl tracking-wide text-xl font-bold">
-                            Welcome,
-                            <br />
-                            <span className="text-emerald-600">
-                                {dashboardUser?.name ?? "Student"}
-                            </span>
-                        </h1>
-                        <p className="text-muted-foreground mt-2 text-sm">
-                            Your Exam Analytics Dashboard
-                        </p>
+                <div className="flex items-center justify-between gap-x-6">
+                    <div className="flex items-center gap-x-6">
+                        <Image
+                            src={dashboardUser?.image || "/avatar.png"}
+                            width={60}
+                            height={60}
+                            alt="User"
+                            className="rounded-full aspect-square w-10 md:w-15 object-cover object-center"
+                        />
+                        <div>
+                            <h1 className="md:text-2xl tracking-wide text-xl font-bold">
+                                Welcome,
+                                <br />
+                                <span className="text-emerald-600">
+                                    {dashboardUser?.name ?? "Student"}
+                                </span>
+                            </h1>
+                            <p className="text-muted-foreground mt-2 text-sm">
+                                Your Exam Analytics Dashboard
+                            </p>
+                        </div>
                     </div>
+                    <StreakShare />
                 </div>
 
                 {/* Top Cards */}

@@ -6,6 +6,7 @@ import { auth } from "@/app/lib/auth";
 import { UserProvider } from "@/app/context/userContext";
 import { getCurrentUser } from "@/app/actions/action";
 import StreakToast from "@/components/StreakNotification";
+import { getUserStudyRecap } from "../actions/streaks";
 
 export default async function AuthenticatedLayout({
     children,
@@ -32,8 +33,10 @@ export default async function AuthenticatedLayout({
         redirect("/signin");
     }
 
+    const studyRecap = await getUserStudyRecap(user.id);
+
     return (
-        <UserProvider user={user}>
+        <UserProvider user={user} studyRecap={studyRecap}>
             <StreakToast userId={user.id} />
             {children}
         </UserProvider>
