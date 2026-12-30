@@ -108,6 +108,11 @@ export type Notification = Prisma.NotificationModel
  */
 export type Resource = Prisma.ResourceModel
 /**
+ * Model UserStreak
+ * 
+ */
+export type UserStreak = Prisma.UserStreakModel
+/**
  * Model Verification
  * 
  */

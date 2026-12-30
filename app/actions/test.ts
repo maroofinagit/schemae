@@ -8,6 +8,7 @@ import { headers } from "next/headers";
 import { QuestionSchema, TestAttemptSchema } from "../lib/zodSchema";
 import aimodels from "../types/aimodels";
 import { Prisma } from "@/generated/prisma/client";
+import { updateStreak } from "./action";
 
 export async function getCachedTests(userExamId: number, userId: string) {
     try {
@@ -1683,6 +1684,12 @@ Return ONLY this JSON array:
             progress: 90,
         });
 
+        try {
+            await updateStreak(test.userExam.user_id);
+        } catch (streakError) {
+            console.error("❌ Error updating streak after test generation:", streakError);
+        }
+
         // =========================
         // SUCCESS
         // =========================
@@ -1907,6 +1914,12 @@ export async function submitTest(
         updateTag(`userExam-${test.userExam.id}`);
         updateTag(`roadmap-${test.userExam.id}-user-${test.userExam.user.id}`);
         revalidatePath(`/user-exam/${test.userExam.id}/tests`);
+
+        try {
+            await updateStreak(test.userExam.user_id);
+        } catch (streakError) {
+            console.error("❌ Error updating streak after test submission:", streakError);
+        }
 
         return {
             success: true,

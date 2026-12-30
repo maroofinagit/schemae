@@ -30,6 +30,7 @@ import Image from "next/image";
 import { Montserrat } from "next/font/google";
 import { motion } from "framer-motion";
 import { useNotificationStore } from "@/app/store/notificationStore";
+import { StreakCalendar } from "./StreaksCalender";
 
 const montserrat = Montserrat({
     subsets: ["latin"],
@@ -49,6 +50,7 @@ type NavbarClientProps = {
 export default function NavbarClient({ isAdmin, unreadNotifications, initialUser }: NavbarClientProps) {
 
     const {
+        streak,
         unreadNotificationsCount,
         setUnreadNotificationsCount,
     } = useNotificationStore();
@@ -146,15 +148,15 @@ export default function NavbarClient({ isAdmin, unreadNotifications, initialUser
 
 
     return (
-        <nav className="fixed top-4 left-1/2 z-50 w-[calc(100%-24px)] px-4 md:px-2 max-w-7xl -translate-x-1/2"
+        <nav className="fixed top-4 left-1/2 z-50 w-[calc(100%-24px)] px-4 lg:px-2 max-w-7xl -translate-x-1/2"
             style={montserrat.style}
         >
             <div className="rounded-3xl shadow-lg shadow-black/50 bg-linear-to-r from-[#0a5e6b]/70 backdrop-blur-sm via-[#073338]/90 to-[#000000]/90">
 
-                <div className="mx-auto flex items-center justify-between gap-3 px-4 py-2.5 md:px-4">
+                <div className="mx-auto flex items-center justify-between gap-3 px-4 py-2.5 lg:px-4">
 
                     {/* Mobile Menu */}
-                    <div className="md:hidden flex items-center">
+                    <div className="lg:hidden flex items-center">
                         <Sheet open={sheetOpen} onOpenChange={setSheetOpen}>
                             <SheetTrigger asChild>
                                 <Button
@@ -391,17 +393,17 @@ export default function NavbarClient({ isAdmin, unreadNotifications, initialUser
                             height={36}
                             loading="eager"
                             fill={false}
-                            className="rounded-full bg-red-100 object-contain object-center md:mr-6"
+                            className="rounded-full bg-red-100 object-contain object-center lg:mr-6"
                         />
 
-                        <span className="hidden md:block">
+                        <span className="hidden lg:block">
                             Schemae
                         </span>
                     </Link>
 
                     {/* Desktop Navigation */}
                     {pathname === "/maintenance" ? null : isLoggedIn ? (
-                        <div className="hidden md:flex items-center gap-3 tracking-wide">
+                        <div className="hidden lg:flex items-center gap-3 tracking-wide">
 
                             {isAdmin && (
                                 <Link
@@ -491,7 +493,7 @@ export default function NavbarClient({ isAdmin, unreadNotifications, initialUser
                             })}
                         </div>
                     ) : (
-                        <div className="hidden md:flex items-center gap-3">
+                        <div className="hidden lg:flex items-center gap-3">
 
                             {navLinksLP.map((link) => {
                                 const isActive = pathname === link.href;
@@ -541,20 +543,31 @@ export default function NavbarClient({ isAdmin, unreadNotifications, initialUser
                         </div>
                     )}
 
+                    {/* {streak && ( */}
+                    <div className="hidden lg:flex items-center gap-2">
 
-                    {/* Right Side */}
+                        {isLoggedIn && (
+                            <StreakCalendar
+                                currentMonth={new Date()}
+                                lastActiveDate={streak?.lastActiveDate || new Date()}
+                                activeDates={streak?.activeDates || []}
+                            />
+                        )}
+                        {/* )} */}
 
-                    {pathname !== "/maintenance" && (
-                        <div className="hidden md:flex items-center gap-2 ">
+                        {/* Right Side */}
 
-                            {isLoggedIn ? (
-                                <DropdownMenu
-                                    open={menuOpen}
-                                    onOpenChange={setMenuOpen}
-                                >
-                                    <DropdownMenuTrigger asChild>
-                                        <button
-                                            className="
+                        {pathname !== "/maintenance" && (
+                            <div className="hidden lg:flex items-center gap-2 ">
+
+                                {isLoggedIn ? (
+                                    <DropdownMenu
+                                        open={menuOpen}
+                                        onOpenChange={setMenuOpen}
+                                    >
+                                        <DropdownMenuTrigger asChild>
+                                            <button
+                                                className="
                                     flex items-center gap-2.5
                                     rounded-full
                                     px-4
@@ -562,71 +575,71 @@ export default function NavbarClient({ isAdmin, unreadNotifications, initialUser
                                     cursor-pointer
                                     outline-none ring-0 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0
                                 "
-                                        >
+                                            >
 
-                                            <span className="text-sm font-medium tracking-wide text-white mr-4">
-                                                {user?.name?.split(' ')[0] || "My Account"}
-                                            </span>
+                                                <span className="text-sm font-medium tracking-wide text-white mr-4">
+                                                    {user?.name?.split(' ')[0] || "My Account"}
+                                                </span>
+                                                <motion.div
+                                                    animate={{
+                                                        scale: menuOpen ? 1.06 : 1,
+                                                        rotate: menuOpen ? 2 : 0,
+                                                    }}
+                                                    transition={{
+                                                        type: "spring",
+                                                        stiffness: 500,
+                                                        damping: 30,
+                                                    }}
+                                                    className="relative h-9 w-9 shrink-0"
+                                                >
+                                                    <Avatar className="h-9 w-9 border border-white/10">
+                                                        <AvatarImage
+                                                            className="object-cover object-center"
+                                                            src={user?.image || "/avatar.png"}
+                                                            alt="@user"
+                                                        />
+
+                                                        <AvatarFallback className="bg-white/10 text-white">
+                                                            {user?.name
+                                                                ? user.name.charAt(0).toUpperCase()
+                                                                : "U"}
+                                                        </AvatarFallback>
+
+
+                                                    </Avatar>
+
+                                                    {(unreadNotificationsCount ?? 0) > 0 && (
+                                                        <span className="absolute -top-1 -right-1 h-3 aspect-square rounded-full bg-red-500 border-2 border-white" />
+                                                    )}
+
+                                                </motion.div>
+                                            </button>
+                                        </DropdownMenuTrigger>
+
+                                        <DropdownMenuContent
+                                            forceMount
+                                            asChild
+                                            align="end"
+                                        >
                                             <motion.div
+                                                initial={{
+                                                    opacity: 0,
+                                                    scale: 0.94,
+                                                    y: -6,
+                                                    transformOrigin: "top right",
+                                                }}
                                                 animate={{
-                                                    scale: menuOpen ? 1.06 : 1,
-                                                    rotate: menuOpen ? 2 : 0,
+                                                    opacity: menuOpen ? 1 : 0,
+                                                    scale: menuOpen ? 1 : 0.94,
+                                                    y: menuOpen ? 0 : -6,
                                                 }}
                                                 transition={{
                                                     type: "spring",
-                                                    stiffness: 500,
-                                                    damping: 30,
+                                                    stiffness: 450,
+                                                    damping: 32,
+                                                    mass: 0.7,
                                                 }}
-                                                className="relative h-9 w-9 shrink-0"
-                                            >
-                                                <Avatar className="h-9 w-9 border border-white/10">
-                                                    <AvatarImage
-                                                        className="object-cover object-center"
-                                                        src={user?.image || "/avatar.png"}
-                                                        alt="@user"
-                                                    />
-
-                                                    <AvatarFallback className="bg-white/10 text-white">
-                                                        {user?.name
-                                                            ? user.name.charAt(0).toUpperCase()
-                                                            : "U"}
-                                                    </AvatarFallback>
-
-
-                                                </Avatar>
-
-                                                {(unreadNotificationsCount ?? 0) > 0 && (
-                                                    <span className="absolute -top-1 -right-1 h-3 aspect-square rounded-full bg-red-500 border-2 border-white" />
-                                                )}
-
-                                            </motion.div>
-                                        </button>
-                                    </DropdownMenuTrigger>
-
-                                    <DropdownMenuContent
-                                        forceMount
-                                        asChild
-                                        align="end"
-                                    >
-                                        <motion.div
-                                            initial={{
-                                                opacity: 0,
-                                                scale: 0.94,
-                                                y: -6,
-                                                transformOrigin: "top right",
-                                            }}
-                                            animate={{
-                                                opacity: menuOpen ? 1 : 0,
-                                                scale: menuOpen ? 1 : 0.94,
-                                                y: menuOpen ? 0 : -6,
-                                            }}
-                                            transition={{
-                                                type: "spring",
-                                                stiffness: 450,
-                                                damping: 32,
-                                                mass: 0.7,
-                                            }}
-                                            className="
+                                                className="
             w-52
             rounded-xl
             border
@@ -636,123 +649,123 @@ export default function NavbarClient({ isAdmin, unreadNotifications, initialUser
             tracking-wide
             text-gray-800
         "
-                                        >
-                                            <DropdownMenuLabel className="flex items-center ">
-                                                <Avatar className="h-7 w-7 mr-4 border border-black/40">
-                                                    <AvatarImage
-                                                        src={user?.image || "/avatars/user.png"}
-                                                        className="object-cover object-center"
-                                                        alt="@user"
-                                                    />
-
-                                                    <AvatarFallback className="bg-white/10 text-white">
-                                                        {user?.name
-                                                            ? user.name.charAt(0).toUpperCase()
-                                                            : "U"}
-                                                    </AvatarFallback>
-                                                </Avatar>
-
-
-                                                <span className="font-medium flex gap-0 flex-col">
-                                                    <span className="text-xs text-gray-500">
-                                                        Welcome,
-                                                    </span>
-                                                    {user?.name || "My Account"}
-                                                </span>
-                                            </DropdownMenuLabel>
-
-                                            <DropdownMenuSeparator className="border border-gray-200" />
-
-                                            <motion.div
-                                                variants={dropdownContainer}
-                                                initial="hidden"
-                                                animate={menuOpen ? "visible" : "hidden"}
                                             >
-                                                <DropdownMenuGroup>
-                                                    <DropdownMenuItem
-                                                        asChild
-                                                        onClick={() => setMenuOpen(false)}
-                                                    >
-                                                        <motion.div
-                                                            variants={dropdownItem}
-                                                            className="
+                                                <DropdownMenuLabel className="flex items-center ">
+                                                    <Avatar className="h-7 w-7 mr-4 border border-black/40">
+                                                        <AvatarImage
+                                                            src={user?.image || "/avatars/user.png"}
+                                                            className="object-cover object-center"
+                                                            alt="@user"
+                                                        />
+
+                                                        <AvatarFallback className="bg-white/10 text-white">
+                                                            {user?.name
+                                                                ? user.name.charAt(0).toUpperCase()
+                                                                : "U"}
+                                                        </AvatarFallback>
+                                                    </Avatar>
+
+
+                                                    <span className="font-medium flex gap-0 flex-col">
+                                                        <span className="text-xs text-gray-500">
+                                                            Welcome,
+                                                        </span>
+                                                        {user?.name || "My Account"}
+                                                    </span>
+                                                </DropdownMenuLabel>
+
+                                                <DropdownMenuSeparator className="border border-gray-200" />
+
+                                                <motion.div
+                                                    variants={dropdownContainer}
+                                                    initial="hidden"
+                                                    animate={menuOpen ? "visible" : "hidden"}
+                                                >
+                                                    <DropdownMenuGroup>
+                                                        <DropdownMenuItem
+                                                            asChild
+                                                            onClick={() => setMenuOpen(false)}
+                                                        >
+                                                            <motion.div
+                                                                variants={dropdownItem}
+                                                                className="
             cursor-pointer
             rounded-lg
             focus:bg-gray-200
             focus:text-black
         "
-                                                        >
-                                                            <Link
-                                                                href="/dashboard"
-                                                                className="flex w-full items-center gap-4"
                                                             >
-                                                                <LayoutDashboard className="h-4 w-4" />
-                                                                Dashboard
-                                                            </Link>
-                                                        </motion.div>
-                                                    </DropdownMenuItem>
+                                                                <Link
+                                                                    href="/dashboard"
+                                                                    className="flex w-full items-center gap-4"
+                                                                >
+                                                                    <LayoutDashboard className="h-4 w-4" />
+                                                                    Dashboard
+                                                                </Link>
+                                                            </motion.div>
+                                                        </DropdownMenuItem>
 
-                                                    <DropdownMenuItem
-                                                        asChild
-                                                        onClick={() => setMenuOpen(false)}
-                                                    >
-                                                        <motion.div
-                                                            variants={dropdownItem}
-                                                            className="
+                                                        <DropdownMenuItem
+                                                            asChild
+                                                            onClick={() => setMenuOpen(false)}
+                                                        >
+                                                            <motion.div
+                                                                variants={dropdownItem}
+                                                                className="
             cursor-pointer
             rounded-lg
             focus:bg-gray-200
             focus:text-black
             relative
         "
-                                                        >
-                                                            <Link
-                                                                href="/profile"
-                                                                className="flex w-full items-center gap-4"
                                                             >
-                                                                <User className="h-4 w-4" />
-                                                                Profile
-                                                            </Link>
-                                                            {(unreadNotificationsCount ?? 0) > 0 && (
-                                                                <span className="absolute right-1 h-5 w-5 flex items-center justify-center rounded-full bg-red-600 text-xs font-bold text-white border-2">
-                                                                    {unreadNotificationsCount}
-                                                                </span>
-                                                            )}
-                                                        </motion.div>
-                                                    </DropdownMenuItem>
+                                                                <Link
+                                                                    href="/profile"
+                                                                    className="flex w-full items-center gap-4"
+                                                                >
+                                                                    <User className="h-4 w-4" />
+                                                                    Profile
+                                                                </Link>
+                                                                {(unreadNotificationsCount ?? 0) > 0 && (
+                                                                    <span className="absolute right-1 h-5 w-5 flex items-center justify-center rounded-full bg-red-600 text-xs font-bold text-white border-2">
+                                                                        {unreadNotificationsCount}
+                                                                    </span>
+                                                                )}
+                                                            </motion.div>
+                                                        </DropdownMenuItem>
 
-                                                </DropdownMenuGroup>
-                                            </motion.div>
+                                                    </DropdownMenuGroup>
+                                                </motion.div>
 
-                                            <DropdownMenuSeparator className="border border-gray-200" />
+                                                <DropdownMenuSeparator className="border border-gray-200" />
 
-                                            <DropdownMenuItem
-                                                onClick={() => {
-                                                    handleLogout();
-                                                    setMenuOpen(false);
-                                                }}
-                                                className="
+                                                <DropdownMenuItem
+                                                    onClick={() => {
+                                                        handleLogout();
+                                                        setMenuOpen(false);
+                                                    }}
+                                                    className="
                                     cursor-pointer
                                     font-medium
                                     text-red-500
                                     focus:bg-red-500/10
                                     focus:text-red-400
                                 "
-                                            >
-                                                <LogOut className="mr-2 h-4 w-4 text-red-500/60" />
-                                                Logout
-                                            </DropdownMenuItem>
-                                        </motion.div>
-                                    </DropdownMenuContent>
-                                </DropdownMenu>
-                            ) : (
-                                <>
-                                    <div className="relative flex items-center gap-2 rounded-full">
-                                        {/* Active background */}
-                                        {(pathname === "/signin" || pathname === "/signup") && (
-                                            <motion.div
-                                                layoutId="auth-active"
-                                                className="
+                                                >
+                                                    <LogOut className="mr-2 h-4 w-4 text-red-500/60" />
+                                                    Logout
+                                                </DropdownMenuItem>
+                                            </motion.div>
+                                        </DropdownMenuContent>
+                                    </DropdownMenu>
+                                ) : (
+                                    <>
+                                        <div className="relative flex items-center gap-2 rounded-full">
+                                            {/* Active background */}
+                                            {(pathname === "/signin" || pathname === "/signup") && (
+                                                <motion.div
+                                                    layoutId="auth-active"
+                                                    className="
                 pointer-events-none
                 absolute
                 inset-y-0
@@ -762,22 +775,22 @@ export default function NavbarClient({ isAdmin, unreadNotifications, initialUser
                 border border-white/30
                 bg-white/20
             "
-                                                animate={{
-                                                    x: pathname === "/signin" ? 0 : 90,
-                                                }}
-                                                transition={{
-                                                    type: "spring",
-                                                    stiffness: 500,
-                                                    damping: 38,
-                                                    mass: 0.7,
-                                                }}
-                                            />
-                                        )}
+                                                    animate={{
+                                                        x: pathname === "/signin" ? 0 : 90,
+                                                    }}
+                                                    transition={{
+                                                        type: "spring",
+                                                        stiffness: 500,
+                                                        damping: 38,
+                                                        mass: 0.7,
+                                                    }}
+                                                />
+                                            )}
 
-                                        <Button
-                                            asChild
-                                            variant="ghost"
-                                            className="
+                                            <Button
+                                                asChild
+                                                variant="ghost"
+                                                className="
             relative z-10
             w-20.5
             rounded-full
@@ -786,16 +799,16 @@ export default function NavbarClient({ isAdmin, unreadNotifications, initialUser
             hover:bg-white/20
             hover:text-white
         "
-                                        >
-                                            <Link href="/signin">
-                                                Sign In
-                                            </Link>
-                                        </Button>
+                                            >
+                                                <Link href="/signin">
+                                                    Sign In
+                                                </Link>
+                                            </Button>
 
-                                        <Button
-                                            asChild
-                                            variant="ghost"
-                                            className="
+                                            <Button
+                                                asChild
+                                                variant="ghost"
+                                                className="
             relative z-10
             w-20.5
             rounded-full
@@ -804,16 +817,18 @@ export default function NavbarClient({ isAdmin, unreadNotifications, initialUser
             hover:bg-white/20
             hover:text-white
         "
-                                        >
-                                            <Link href="/signup">
-                                                Sign Up
-                                            </Link>
-                                        </Button>
-                                    </div>
-                                </>
-                            )}
-                        </div>
-                    )}
+                                            >
+                                                <Link href="/signup">
+                                                    Sign Up
+                                                </Link>
+                                            </Button>
+                                        </div>
+                                    </>
+                                )}
+                            </div>
+                        )}
+
+                    </div>
 
                 </div>
             </div>

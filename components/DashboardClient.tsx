@@ -74,6 +74,8 @@ import { Badge } from "./ui/badge";
 import { useUser } from "@/app/context/userContext";
 import { playError, playNotification } from "@/app/lib/sound";
 import VisitMobile from "./VisitMobile";
+import { HorStreak } from "./HorStreak";
+import { useNotificationStore } from "@/app/store/notificationStore";
 
 type WeakTopic = {
     id: number;
@@ -96,6 +98,7 @@ export default function DashboardAnalytics({
     dashboardUser: DashboardUser;
 }) {
     const { soundEnabled, name } = useUser();
+    const { streak } = useNotificationStore();
     const exams = dashboardUser?.exams || [];
     const [newExams, setNewExams] = useState(exams);
     const [selectedExam, setSelectedExam] = useState(
@@ -806,10 +809,10 @@ export default function DashboardAnalytics({
                             <div className="h-2 w-full overflow-hidden rounded-full bg-gray-100">
                                 <div
                                     className={`h-full rounded-full transition-all duration-500 ease-out ${progress <= 20
-                                            ? "bg-blue-600"
-                                            : progress < 40
-                                                ? "bg-yellow-500"
-                                                : "bg-green-600"
+                                        ? "bg-blue-600"
+                                        : progress < 40
+                                            ? "bg-yellow-500"
+                                            : "bg-green-600"
                                         }`}
                                     style={{
                                         width: `${progress}%`,
@@ -1478,7 +1481,7 @@ export default function DashboardAnalytics({
 
                                 {/* 🖥 DESKTOP */}
                                 <div className="hidden md:block">
-                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 my-6">
                                         {/* Pie */}
                                         <motion.div
                                             className="h-full"
@@ -1716,138 +1719,9 @@ export default function DashboardAnalytics({
                                                 </CardFooter>
                                             </Card>
                                         </motion.div>
-
-                                        {/* Milestones Cards */}
-
-                                        <motion.div
-                                            className="h-full col-span-3"
-                                            initial={{ opacity: 0, y: 25 }}
-                                            whileInView={{ opacity: 1, y: 0 }}
-                                            viewport={{ once: true }}
-                                            transition={{ duration: 0.45, delay: 0.3 }}
-                                        >
-                                            <Card className="h-full col-span-3 grid grid-cols-1 md:grid-cols-3 gap-5 p-6">
-                                                <CardHeader className="col-span-3">
-                                                    <CardTitle>Milestones</CardTitle>
-                                                    <CardDescription>
-                                                        Track your key achievements
-                                                    </CardDescription>
-                                                </CardHeader>
-
-                                                {milestones.map((m: any) => {
-                                                    const isDone = m.achieved;
-
-                                                    return (
-                                                        <Card
-                                                            key={m.id}
-                                                            className={`
-        group relative overflow-hidden border
-        transition-all duration-300
-        hover:-translate-y-1 hover:shadow-xl
-        ${isDone
-                                                                    ? "border-green-200 bg-linear-to-br from-green-50 via-white to-emerald-50/50"
-                                                                    : "border-gray-200 bg-linear-to-br from-white via-white to-gray-50"
-                                                                }
-    `}
-                                                        >
-
-
-                                                            <CardHeader className=" pl-5">
-                                                                <div className="flex items-start justify-between gap-3">
-                                                                    <div className="min-w-0 flex flex-col gap-3 ">
-
-                                                                        <CardTitle className="line-clamp-1 text-base font-semibold tracking-tight">
-                                                                            {m.name}
-                                                                        </CardTitle>
-
-
-                                                                        {/* Status Badge */}
-                                                                        <Badge className={`
-                                                                        text-xs font-medium
-                                                                        ${isDone ? "bg-green-100 text-green-800" : "bg-amber-100 text-amber-800"}
-                                                                    `}>
-                                                                            {isDone ? "Completed" : "In Progress"}
-                                                                        </Badge>
-
-                                                                    </div>
-
-                                                                    {/* Status Icon */}
-                                                                    <div
-                                                                    >
-                                                                        {isDone ? "✓" : "⏳"}
-                                                                    </div>
-                                                                </div>
-                                                            </CardHeader>
-
-                                                            <CardContent className="space-y-4 pl-5">
-                                                                {/* Goal */}
-                                                                {m.goal && (
-                                                                    <div>
-                                                                        <p className="mb-1 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
-                                                                            Goal :
-                                                                        </p>
-
-                                                                        <p className="line-clamp-2 text-sm leading-relaxed">
-                                                                            {m.goal}
-                                                                        </p>
-                                                                    </div>
-                                                                )}
-
-                                                                {/* Divider */}
-                                                                <div className="h-px bg-border/60" />
-
-                                                                {/* Footer */}
-                                                                <div className="flex items-center justify-between gap-3">
-                                                                    {/* Target Date */}
-                                                                    {m.target_date ? (
-                                                                        <div className="flex items-center gap-2">
-                                                                            <div className="mr-2">
-                                                                                📅
-                                                                            </div>
-
-                                                                            <div>
-                                                                                <p className="text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
-                                                                                    Target date :
-                                                                                </p>
-
-                                                                                <p className="text-xs font-semibold text-foreground">
-                                                                                    {format(
-                                                                                        new Date(m.target_date),
-                                                                                        "MMM dd, yyyy",
-                                                                                    )}
-                                                                                </p>
-                                                                            </div>
-                                                                        </div>
-                                                                    ) : (
-                                                                        <span className="text-xs text-muted-foreground">
-                                                                            No target date
-                                                                        </span>
-                                                                    )}
-
-                                                                    {/* Meta */}
-                                                                    <span>
-                                                                        🏹
-                                                                    </span>
-
-                                                                </div>
-                                                            </CardContent>
-                                                        </Card>
-                                                    );
-                                                })}
-
-                                                <CardFooter className="col-span-3 flex-col items-start gap-2 mt-4 text-sm">
-                                                    <div className="flex gap-2 leading-none font-medium">
-                                                        Milestones are your stepping stones to success{" "}
-                                                        <Sparkles className="h-4 w-4" />
-                                                    </div>
-                                                    <div className="leading-none text-muted-foreground">
-                                                        Celebrate each achievement as you progress through
-                                                        your exam journey
-                                                    </div>
-                                                </CardFooter>
-                                            </Card>
-                                        </motion.div>
                                     </div>
+
+                                    <HorStreak />
 
                                     {/* Performance Cards */}
 
@@ -1888,6 +1762,7 @@ export default function DashboardAnalytics({
                                                 </CardContent>
                                             </Card>
                                         </motion.div>
+
 
                                         <motion.div
                                             initial={{ opacity: 0, y: 25 }}

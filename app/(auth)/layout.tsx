@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { auth } from "@/app/lib/auth";
 import { UserProvider } from "@/app/context/userContext";
 import { getCurrentUser } from "@/app/actions/action";
+import StreakToast from "@/components/StreakNotification";
 
 export default async function AuthenticatedLayout({
     children,
@@ -27,12 +28,13 @@ export default async function AuthenticatedLayout({
 
     const user = await getCurrentUser(data.session.userId);
 
-    if (!user) {
+    if (user === null) {
         redirect("/signin");
     }
 
     return (
         <UserProvider user={user}>
+            <StreakToast userId={user.id} />
             {children}
         </UserProvider>
     );

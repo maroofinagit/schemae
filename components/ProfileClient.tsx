@@ -69,6 +69,8 @@ export default function ProfilePage({ user }: { user: ProfileUserType }) {
 
     const visibleNotifications = sortedNotifications.slice(0, 2);
     const remainingNotifications = sortedNotifications.slice(2);
+    const totalUnreadCount = notifications.filter((n: any) => !n.is_read).length;
+    const totalUndismissedCount = notifications.length;
 
     const handleNotification = async (id: number) => {
         try {
@@ -393,23 +395,28 @@ export default function ProfilePage({ user }: { user: ProfileUserType }) {
                         </h2>
 
                         <div className="flex md:flex-row flex-col gap-4 items-center">
-                            <Button
-                                size="sm"
-                                disabled={notifications.filter((n: any) => !n.is_read).length === 0 || markingAllAsRead || dismissingAllRead}
-                                className="cursor-pointer text-xs md:text-sm bg-gray-100 hover:bg-blue-600 text-gray-700 hover:text-white transition-all duration-300"
-                                onClick={handleMarkAllAsRead}
-                            >
-                                Mark All as Read
-                            </Button>
 
-                            <Button
-                                size="sm"
-                                disabled={notifications.filter((n: any) => n.is_read).length === 0 || markingAllAsRead || dismissingAllRead}
-                                className="cursor-pointer text-xs md:text-sm bg-gray-100 hover:bg-green-600 text-gray-700 hover:text-white transition-all duration-300"
-                                onClick={handleDismissAllRead}
-                            >
-                                Dismiss All Read
-                            </Button>
+                            {totalUnreadCount > 0 && (
+                                <Button
+                                    size="sm"
+                                    disabled={totalUnreadCount === 0 || markingAllAsRead || dismissingAllRead}
+                                    className="cursor-pointer text-xs md:text-sm bg-gray-100 hover:bg-blue-600 text-gray-700 hover:text-white transition-all duration-300"
+                                    onClick={handleMarkAllAsRead}
+                                >
+                                    Mark All as Read
+                                </Button>
+                            )}
+
+                            {totalUnreadCount === 0 && totalUndismissedCount > 0 && (
+                                <Button
+                                    size="sm"
+                                    disabled={totalUndismissedCount === 0 || markingAllAsRead || dismissingAllRead}
+                                    className="cursor-pointer text-xs md:text-sm bg-gray-100 hover:bg-green-600 text-gray-700 hover:text-white transition-all duration-300"
+                                    onClick={handleDismissAllRead}
+                                >
+                                    Dismiss All Read
+                                </Button>
+                            )}
 
                             {remainingNotifications.length > 0 && (
                                 <Button

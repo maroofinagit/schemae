@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { cacheLife, updateTag, cacheTag, revalidatePath } from "next/cache";
 import { Resend } from "resend";
 import { NotificationType } from "@/generated/prisma/enums";
+import { isSameDay, subDays } from "date-fns";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -851,6 +852,11 @@ export async function completeRoadmapTask(taskId: number, user_exam_id: number, 
             console.error("❌ Error creating notifications:", notificationError);
         }
 
+        try {
+            await updateStreak(userId);
+        } catch (streakError) {
+            console.error("❌ Error updating streak:", streakError);
+        }
 
         updateTag(`roadmap-${user_exam_id}-user-${userId}`); // Invalidate the cache for the specific roadmap
         updateTag(`userExams-${userId}`); // Invalidate the cache for the specific user exam
@@ -913,6 +919,13 @@ export async function completeMilestone(
                 achieved: true,
             },
         });
+
+        // update streak after milestone completion
+        try {
+            await updateStreak(userId);
+        } catch (streakError) {
+            console.error("❌ Error updating streak after milestone completion:", streakError);
+        }
 
         updateTag(`roadmap-${user_exam_id}-user-${userId}`); // Invalidate the cache for the specific milestone
         updateTag(`userExams-${userId}`); // Invalidate the cache for the specific user exam
@@ -1276,6 +1289,18 @@ export async function getCurrentUser(userId: string) {
                 name: true,
                 email: true,
                 soundEnabled: true,
+                streaks: {
+                    select: {
+                        id: true,
+                        currentStreak: true,
+                        longestStreak: true,
+                        lastActiveDate: true,
+                        activeDates: true,
+                        calendarMonth: true,
+                        calendarYear: true,
+                        todayStudyNote: true,
+                    }
+                }
             },
         });
 
@@ -1541,6 +1566,124 @@ export async function markAllNotificationsAsRead(notificationIds: number[]) {
     } catch (error) {
         console.error("Error marking all notifications as read:", error);
         return { success: false };
+    }
+}
+
+export async function getStreaks(userId: string) {
+
+    'use cache';
+    cacheTag(`profileData-${userId}`);
+    cacheLife('hours');
+
+    if (!userId) {
+        console.error("❌ User ID is required to fetch streak.");
+        return null;
+    }
+
+    try {
+        const streak = await db.userStreak.findUnique({
+            where: { userId },
+            select: {
+                id: true,
+                currentStreak: true,
+                longestStreak: true,
+                lastActiveDate: true,
+                activeDates: true,
+                calendarMonth: true,
+                calendarYear: true,
+                todayStudyNote: true,
+            },
+        });
+
+        return streak;
+    } catch (error) {
+        console.error("❌ Error fetching streak:", error);
+        return null;
+    }
+}
+
+export async function updateStreak(
+    userId: string,
+    studyNote?: string
+) {
+    try {
+        const today = new Date();
+        const yesterday = subDays(today, 1);
+
+        const todayDate = today.getDate();
+        const currentMonth = today.getMonth() + 1;
+        const currentYear = today.getFullYear();
+
+        const streak = await db.userStreak.findUnique({
+            where: { userId },
+        });
+
+        // Already active today: no update needed
+        if (streak && isSameDay(streak.lastActiveDate, today)) {
+            return {
+                success: true,
+                streak,
+            };
+        }
+
+        const newStreak = streak
+            ? isSameDay(streak.lastActiveDate, yesterday)
+                ? streak.currentStreak + 1
+                : 1
+            : 1;
+
+        const newMonth = streak && (
+            streak.calendarMonth !== currentMonth ||
+            streak.calendarYear !== currentYear
+        );
+
+        const updatedStreak = streak
+            ? await db.userStreak.update({
+                where: { userId },
+                data: {
+                    currentStreak: newStreak,
+                    longestStreak: Math.max(
+                        newStreak,
+                        streak.longestStreak
+                    ),
+                    lastActiveDate: today,
+                    calendarMonth: currentMonth,
+                    calendarYear: currentYear,
+                    activeDates: newMonth
+                        ? [todayDate]
+                        : [...streak.activeDates, todayDate],
+                    ...(studyNote?.trim() && {
+                        todayStudyNote: studyNote.trim(),
+                    }),
+                },
+            })
+            : await db.userStreak.create({
+                data: {
+                    userId,
+                    currentStreak: 1,
+                    longestStreak: 1,
+                    lastActiveDate: today,
+                    calendarMonth: currentMonth,
+                    calendarYear: currentYear,
+                    activeDates: [todayDate],
+                    ...(studyNote?.trim() && {
+                        todayStudyNote: studyNote.trim(),
+                    }),
+                },
+            });
+
+        return {
+            success: true,
+            streak: updatedStreak,
+        };
+
+    } catch (error) {
+        console.error("Error updating streak:", error);
+
+        return {
+            success: false,
+            message: "Failed to update streak.",
+        };
     }
 }
 

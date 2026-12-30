@@ -5,7 +5,9 @@ import {
     useContext,
     useState,
     ReactNode,
+    useEffect,
 } from "react";
+import { useNotificationStore } from "../store/notificationStore";
 
 type UserContextType = {
     id: string;
@@ -23,15 +25,32 @@ export function UserProvider({
 }: {
     children: ReactNode;
     user: {
+        email: string | null;
         id: string;
         name: string | null;
-        email: string | null;
         soundEnabled: boolean;
+        streaks: {
+            activeDates: number[];
+            calendarMonth: number;
+            calendarYear: number;
+            currentStreak: number;
+            id: string;
+            lastActiveDate: Date;
+            longestStreak: number;
+            todayStudyNote: string | null;
+        } | null;
+
     };
 }) {
     const [soundEnabled, setSoundEnabled] = useState(
         user.soundEnabled
     );
+
+    const { setStreak } = useNotificationStore();
+
+    useEffect(() => {
+        setStreak(user.streaks);
+    }, [user.streaks, setStreak]);
 
     return (
         <UserContext.Provider
@@ -41,8 +60,7 @@ export function UserProvider({
                 email: user.email,
                 soundEnabled,
                 setSoundEnabled,
-            }
-            }
+            }}
         >
             {children}
         </UserContext.Provider>

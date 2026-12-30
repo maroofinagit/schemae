@@ -1,8 +1,22 @@
 
 import { create } from "zustand";
 
+interface StreakData {
+    id: string;
+    currentStreak: number;
+    longestStreak: number;
+    lastActiveDate: Date | string;
+    calendarMonth: number;
+    calendarYear: number;
+    activeDates: number[];
+    todayStudyNote: string | null;
+}
+
+
 type NotificationStore = {
     unreadNotificationsCount: number;
+    streak: StreakData | null;
+    setStreak: (streak: StreakData | null) => void;
     setUnreadNotificationsCount: (count: number) => void;
     decrementUnreadNotificationsCount: () => void;
     resetUnreadNotificationsCount: () => void;
@@ -28,4 +42,7 @@ export const useNotificationStore = create<NotificationStore>((set) => ({
 
     markAllNotificationsAsReadStore: () =>
         set({ unreadNotificationsCount: 0 }),
+
+    streak: null,
+    setStreak: (streak) => set({ streak }),
 }));

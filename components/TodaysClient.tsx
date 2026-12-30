@@ -18,6 +18,9 @@ import { completeRoadmapTask } from "@/app/actions/action";
 import { toast } from "sonner";
 import { playNotification, playError } from "@/app/lib/sound";
 import { useUser } from "@/app/context/userContext";
+import Link from "next/link";
+import { HorStreak } from "./HorStreak";
+import { useNotificationStore } from "@/app/store/notificationStore";
 
 
 export default function TodaysClient({ todaysTasks }: { todaysTasks: any[] }) {
@@ -398,521 +401,544 @@ export default function TodaysClient({ todaysTasks }: { todaysTasks: any[] }) {
                         />
                     </motion.div>
 
-                    {/* Today's Tasks */}
-                    <div className="mt-10 space-y-6">
-                        <div className="flex flex-col gap-2">
-                            <h2 className="text-2xl font-bold text-blue-700">Today's Focus</h2>
+                        <HorStreak/>
 
-                            {isTodaysTastksCompleted ? (
-
-                                <div className="col-span-2 flex items-center gap-2 rounded-lg px-4 py-3 w-fit">
-                                    <CheckCircle2 className="h-4 w-4 shrink-0 text-green-600 dark:text-green-500" />
-
-                                    <p className="text-sm font-medium text-green-700 dark:text-green-400">
-                                        All tasks completed for today, Great job!
-                                    </p>
-
-                                </div>
-
-                            ) : (
-                                <p className="text-muted-foreground">
-                                    Complete today's planned tasks across all your active exams.
-                                </p>
-                            )}
-                        </div>
-
-                        {groupedTasks.length === 0 ? (
-                            <Card>
-                                <CardContent className="flex h-40 items-center justify-center">
-                                    <div className="text-center">
-                                        <h3 className="text-lg font-semibold">
-                                            🎉 Nothing planned today
-                                        </h3>
-
-                                        <p className="mt-2 text-sm text-muted-foreground">
-                                            Enjoy your day or get ahead by starting upcoming tasks.
-                                        </p>
-                                    </div>
-                                </CardContent>
-                            </Card>
-                        ) : (
-                            <div className="space-y-6 mt-8 grid gap-6 md:grid-cols-2">
-
-                                {groupedTasks.map((group) => (
-                                    <motion.div
-                                        key={group.examId}
-                                        initial={{ opacity: 0, y: 30 }}
-                                        whileInView={{ opacity: 1, y: 0 }}
-                                        viewport={{ once: false, amount: 0.2 }}
-                                        transition={{ duration: 0.4 }}
-                                    >
-
-                                        <Card key={group.examId}>
-                                            <CardHeader className="flex flex-row items-center justify-between space-y-0">
-                                                <div className="flex flex-col space-y-2">
-                                                    <CardTitle>{group.examName}</CardTitle>
-
-                                                    <CardDescription>
-                                                        {group.tasks.length}{" "}
-                                                        {group.tasks.length === 1 ? "Task" : "Tasks"} Today
-                                                    </CardDescription>
-                                                </div>
-
-                                            </CardHeader>
-
-                                            <CardContent className="space-y-3">
-                                                {group.tasks.map((task) => (
-                                                    <motion.div
-                                                        key={task.id}
-                                                        layout
-                                                        initial={{ opacity: 0, y: 15 }}
-                                                        animate={{ opacity: 1, y: 0 }}
-                                                        exit={{ opacity: 0, scale: 0.96 }}
-                                                        whileHover={{ y: -2 }}
-                                                        transition={{ duration: 0.25 }}
-                                                        className="group flex flex-col gap-4 rounded-2xl border border-border/60 bg-card p-5 transition-all hover:border-primary/30 hover:shadow-md md:flex-row md:items-start md:justify-between"
-                                                    >
-                                                        <div className="flex gap-4">
-                                                            <div className="mt-1 h-2.5 w-2.5 rounded-full bg-primary shrink-0" />
-
-                                                            <div className="space-y-2">
-                                                                <h4
-                                                                    className={`font-semibold transition-colors`}
-                                                                >
-                                                                    {task.title}
-                                                                </h4>
-
-                                                                {task.description && (
-                                                                    <p className="text-sm leading-6 text-muted-foreground line-clamp-2">
-                                                                        {task.description}
-                                                                    </p>
-                                                                )}
-
-
-                                                                <span className="text-xs text-muted-foreground">
-                                                                    From{" "}
-                                                                    {new Date(task.start_date).toLocaleDateString("en-GB", {
-                                                                        day: "2-digit",
-                                                                        month: "short",
-                                                                    })}{" "}
-                                                                    to{" "}
-                                                                    {new Date(task.end_date).toLocaleDateString("en-GB", {
-                                                                        day: "2-digit",
-                                                                        month: "short",
-                                                                    })}
-                                                                </span>
-
-
-                                                                <div className="mt-2 flex flex-col gap-2">
-                                                                    <span className="text-xs text-muted-foreground">
-                                                                        From Week {task.week.week_number}
-                                                                    </span>
-                                                                    <Badge className="bg-gray-500 text-white">
-                                                                        {task.week.focus}
-                                                                    </Badge>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-
-                                                        <div className="flex items-center gap-3 flex-wrap justify-end">
-                                                            {task.is_completed ? (
-
-                                                                <CheckCircle2 className=" text-green-600" size={20} />
-                                                            ) : (
-                                                                <>
-                                                                    <AnimatePresence mode="wait">
-                                                                        {checkedTasks[task.id] && (
-                                                                            <motion.div
-                                                                                key="mark-done"
-                                                                                initial={{
-                                                                                    opacity: 0,
-                                                                                    width: 0,
-                                                                                    x: 20,
-                                                                                }}
-                                                                                animate={{
-                                                                                    opacity: 1,
-                                                                                    width: "auto",
-                                                                                    x: 0,
-                                                                                }}
-                                                                                exit={{
-                                                                                    opacity: 0,
-                                                                                    width: 0,
-                                                                                    x: 20,
-                                                                                }}
-                                                                                transition={{
-                                                                                    duration: 0.25,
-                                                                                    ease: "easeInOut",
-                                                                                }}
-                                                                                className="overflow-hidden"
-                                                                            >
-                                                                                <Button
-                                                                                    size="sm"
-                                                                                    className="order-2 cursor-pointer md:order-1 mt-3 md:mt-0 hover:bg-green-700 hover:border-green-700 hover:text-white transition-colors"
-
-                                                                                    disabled={isUpdatingTask && updatingTaskId === task.id}
-                                                                                    onClick={() => updateSingleTask(task.id)}
-                                                                                >
-                                                                                    Mark Done
-                                                                                </Button>
-                                                                            </motion.div>
-                                                                        )}
-                                                                    </AnimatePresence>
-                                                                    <Checkbox
-                                                                        checked={!!checkedTasks[task.id]}
-                                                                        className="cursor-pointer rounded-full border-2 border-green-700 transition-all hover:ring-4 hover:ring-green-500/20"
-                                                                        onCheckedChange={() =>
-                                                                            handleCheckboxChange(task.id)
-                                                                        }
-                                                                    />
-                                                                </>
-                                                            )}
-                                                        </div>
-                                                    </motion.div>
-                                                ))}
-                                            </CardContent>
-                                        </Card>
-                                    </motion.div>
-                                ))}
-                            </div>
-                        )}
-                    </div>
-
-                    <div className="mt-10 space-y-2">
-                        <h2 className="text-2xl font-bold text-red-600">
-                            Due Tasks
-                        </h2>
-
-                        <p className="text-muted-foreground">
-                            These tasks are overdue and should be completed first.
-                        </p>
-                    </div>
-
-                    {
-                        overdueTasks.length > 0 ? (
-                            <div className="space-y-6 mt-8 grid gap-6 md:grid-cols-2">
-                                {overdueTasks.map((group) => (
-                                    <motion.div
-                                        key={group.examId}
-                                        initial={{ opacity: 0, y: 30 }}
-                                        whileInView={{ opacity: 1, y: 0 }}
-                                        viewport={{ once: false, amount: 0.1 }}
-                                        transition={{ duration: 0.4 }}
-                                    >
-
-                                        <Card key={group.examId}>
-                                            <CardHeader className="flex flex-row items-center justify-between space-y-0">
-                                                <div className="flex flex-col space-y-2">
-                                                    <CardTitle>{group.examName}</CardTitle>
-
-                                                    <CardDescription>
-                                                        {group.tasks.length}{" "}
-                                                        {group.tasks.length === 1 ? "Task" : "Tasks"} Today
-                                                    </CardDescription>
-                                                </div>
-
-                                            </CardHeader>
-
-                                            <CardContent className="space-y-3">
-                                                {group.tasks.map((task) => (
-                                                    <motion.div
-                                                        key={task.id}
-                                                        layout
-                                                        initial={{ opacity: 0, y: 15 }}
-                                                        animate={{ opacity: 1, y: 0 }}
-                                                        exit={{ opacity: 0, scale: 0.96 }}
-                                                        whileHover={{ y: -2 }}
-                                                        transition={{ duration: 0.25 }}
-                                                        className="group flex flex-col gap-4 rounded-2xl border border-border/60 bg-card p-5 transition-all hover:border-primary/30 hover:shadow-md md:flex-row md:items-start md:justify-between"
-                                                    >
-                                                        <div className="flex gap-4">
-                                                            <div className="mt-1 h-2.5 w-2.5 rounded-full bg-primary shrink-0" />
-
-                                                            <div className="space-y-2">
-                                                                <h4
-                                                                    className={`font-semibold transition-colors ${task.is_completed
-                                                                        ? "text-muted-foreground line-through"
-                                                                        : "group-hover:text-primary"
-                                                                        }`}
-                                                                >
-                                                                    {task.title}
-                                                                </h4>
-
-                                                                {task.description && (
-                                                                    <p className="text-sm leading-6 text-muted-foreground line-clamp-2">
-                                                                        {task.description}
-                                                                    </p>
-                                                                )}
-
-                                                                <span className="text-xs text-muted-foreground">
-                                                                    From{" "}
-                                                                    {new Date(task.start_date).toLocaleDateString("en-GB", {
-                                                                        day: "2-digit",
-                                                                        month: "short",
-                                                                    })}{" "}
-                                                                    to{" "}
-                                                                    {new Date(task.end_date).toLocaleDateString("en-GB", {
-                                                                        day: "2-digit",
-                                                                        month: "short",
-                                                                    })}
-                                                                </span>
-
-                                                                <div className="mt-4 flex flex-col gap-2">
-                                                                    <span className="text-xs text-muted-foreground">
-                                                                        From Week {task.week.week_number}
-                                                                    </span>
-                                                                    <Badge className="bg-gray-500 text-white">
-                                                                        {task.week.focus}
-                                                                    </Badge>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-
-                                                        <div className="flex items-center gap-3 flex-wrap justify-end">
-                                                            {task.is_completed ? (
-
-                                                                <CheckCircle2 className=" text-green-600" size={20} />
-                                                            ) : (
-                                                                <>
-                                                                    <AnimatePresence mode="wait">
-                                                                        {checkedTasks[task.id] && (
-                                                                            <motion.div
-                                                                                key="mark-done"
-                                                                                initial={{
-                                                                                    opacity: 0,
-                                                                                    width: 0,
-                                                                                    x: 20,
-                                                                                }}
-                                                                                animate={{
-                                                                                    opacity: 1,
-                                                                                    width: "auto",
-                                                                                    x: 0,
-                                                                                }}
-                                                                                exit={{
-                                                                                    opacity: 0,
-                                                                                    width: 0,
-                                                                                    x: 20,
-                                                                                }}
-                                                                                transition={{
-                                                                                    duration: 0.25,
-                                                                                    ease: "easeInOut",
-                                                                                }}
-                                                                                className="overflow-hidden"
-                                                                            >
-                                                                                <Button
-                                                                                    size="sm"
-                                                                                    className="order-2 cursor-pointer md:order-1 mt-3 md:mt-0 hover:bg-green-700 hover:border-green-700 hover:text-white transition-colors"
-
-                                                                                    disabled={isUpdatingTask && updatingTaskId === task.id}
-                                                                                    onClick={() => updateSingleTask(task.id)}
-                                                                                >
-                                                                                    Mark Done
-                                                                                </Button>
-                                                                            </motion.div>
-                                                                        )}
-                                                                    </AnimatePresence>
-                                                                    <Checkbox
-                                                                        checked={!!checkedTasks[task.id]}
-                                                                        className="cursor-pointer rounded-full border-2 border-green-700 transition-all hover:ring-4 hover:ring-green-500/20"
-                                                                        onCheckedChange={() =>
-                                                                            handleCheckboxChange(task.id)
-                                                                        }
-                                                                    />
-                                                                </>
-                                                            )}
-                                                        </div>
-                                                    </motion.div>
-                                                ))}
-                                            </CardContent>
-                                        </Card>
-                                    </motion.div>
-                                ))}
-                            </div>
-                        ) : (
-                            <Card className="border-green-200 bg-green-50/40 dark:border-green-900 dark:bg-green-950/20">
-                                <CardContent className="flex h-40 items-center justify-center">
-                                    <div className="text-center">
-                                        <h3 className="text-lg font-semibold text-green-600">
-                                            🎉 No overdue tasks
-                                        </h3>
-
-                                        <p className="mt-2 text-sm text-muted-foreground">
-                                            Great job! You're on track with your study plan.
-                                        </p>
-                                    </div>
-                                </CardContent>
-                            </Card>
-                        )
-                    }
-
-                    < div className="mt-10 space-y-2">
-                        <h2 className="text-2xl font-bold text-green-700">
-                            Upcoming Tasks
-                        </h2>
-
-                        <p className="text-muted-foreground">
-                            These tasks are scheduled for the next 3 days.
-                        </p>
-                    </div>
-
-                    {upcomingTasks.length > 0 ? (
-                        <div className="space-y-6 mt-8 grid gap-6 md:grid-cols-2">
-
-                            {upcomingTasks.map((group) => (
-                                <motion.div
-                                    key={group.examId}
-                                    initial={{ opacity: 0, y: 30 }}
-                                    whileInView={{ opacity: 1, y: 0 }}
-                                    viewport={{ once: false, amount: 0.2 }}
-                                    transition={{ duration: 0.4 }}
-                                >
-
-                                    <Card key={group.examId}>
-                                        <CardHeader className="flex flex-row items-center justify-between space-y-0">
-                                            <div className="flex flex-col space-y-2">
-                                                <CardTitle>{group.examName}</CardTitle>
-
-                                                <CardDescription>
-                                                    {group.tasks.length}{" "}
-                                                    {group.tasks.length === 1 ? "Task" : "Tasks"} Upcoming
-
-                                                </CardDescription>
-                                            </div>
-
-                                        </CardHeader>
-
-                                        <CardContent className="space-y-3">
-                                            {group.tasks.map((task) => (
-                                                <motion.div
-                                                    key={task.id}
-                                                    layout
-                                                    initial={{ opacity: 0, y: 15 }}
-                                                    animate={{ opacity: 1, y: 0 }}
-                                                    exit={{ opacity: 0, scale: 0.96 }}
-                                                    whileHover={{ y: -2 }}
-                                                    transition={{ duration: 0.25 }}
-                                                    className="group flex flex-col gap-4 rounded-2xl border border-border/60 bg-card p-5 transition-all hover:border-primary/30 hover:shadow-md md:flex-row md:items-start md:justify-between"
-                                                >
-                                                    <div className="flex gap-4">
-                                                        <div className="mt-1 h-2.5 w-2.5 rounded-full bg-primary shrink-0" />
-
-                                                        <div className="space-y-2">
-                                                            <h4
-                                                                className={`font-semibold transition-colors ${task.is_completed
-                                                                    ? "text-muted-foreground line-through"
-                                                                    : "group-hover:text-primary"
-                                                                    }`}
-                                                            >
-                                                                {task.title}
-                                                            </h4>
-
-                                                            {task.description && (
-                                                                <p className="text-sm leading-6 text-muted-foreground line-clamp-2">
-                                                                    {task.description}
-                                                                </p>
-                                                            )}
-
-                                                            <span className="text-xs text-muted-foreground">
-                                                                From{" "}
-                                                                {new Date(task.start_date).toLocaleDateString("en-GB", {
-                                                                    day: "2-digit",
-                                                                    month: "short",
-                                                                })}{" "}
-                                                                to{" "}
-                                                                {new Date(task.end_date).toLocaleDateString("en-GB", {
-                                                                    day: "2-digit",
-                                                                    month: "short",
-                                                                })}
-                                                            </span>
-
-                                                            <div className="mt-4 flex flex-col gap-2">
-                                                                <span className="text-xs text-muted-foreground">
-                                                                    From Week {task.week.week_number}
-                                                                </span>
-                                                                <Badge className="bg-gray-600 text-white">
-                                                                    {task.week.focus}
-                                                                </Badge>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-
-                                                    <div className="flex items-center gap-3 flex-wrap justify-end">
-                                                        {task.is_completed ? (
-
-                                                            <CheckCircle2 className=" text-green-600" size={20} />
-                                                        ) : (
-                                                            <>
-                                                                <AnimatePresence mode="wait">
-                                                                    {checkedTasks[task.id] && (
-                                                                        <motion.div
-                                                                            key="mark-done"
-                                                                            initial={{
-                                                                                opacity: 0,
-                                                                                width: 0,
-                                                                                x: 20,
-                                                                            }}
-                                                                            animate={{
-                                                                                opacity: 1,
-                                                                                width: "auto",
-                                                                                x: 0,
-                                                                            }}
-                                                                            exit={{
-                                                                                opacity: 0,
-                                                                                width: 0,
-                                                                                x: 20,
-                                                                            }}
-                                                                            transition={{
-                                                                                duration: 0.25,
-                                                                                ease: "easeInOut",
-                                                                            }}
-                                                                            className="overflow-hidden"
-                                                                        >
-                                                                            <Button
-                                                                                size="sm"
-                                                                                className="order-2 cursor-pointer md:order-1 mt-3 md:mt-0 hover:bg-green-700 hover:border-green-700 hover:text-white transition-colors"
-
-
-                                                                                disabled={isUpdatingTask && updatingTaskId === task.id}
-                                                                                onClick={() => updateSingleTask(task.id)}
-                                                                            >
-                                                                                Mark Done
-                                                                            </Button>
-                                                                        </motion.div>
-                                                                    )}
-                                                                </AnimatePresence>
-                                                                <Checkbox
-                                                                    checked={!!checkedTasks[task.id]}
-                                                                    className="cursor-pointer rounded-full border-2 border-green-700 transition-all hover:ring-4 hover:ring-green-500/20"
-                                                                    onCheckedChange={() =>
-                                                                        handleCheckboxChange(task.id)
-                                                                    }
-                                                                />
-                                                            </>
-                                                        )}
-                                                    </div>
-                                                </motion.div>
-                                            ))}
-                                        </CardContent>
-                                    </Card>
-                                </motion.div>
-                            ))}
-                        </div>
-                    ) : (
-                        <Card className="border-green-200 bg-green-50/40 dark:border-green-900 dark:bg-green-950/20">
+                    {tasks.length === 0 ? (
+                        <Card className="border-gray-300">
                             <CardContent className="flex h-40 items-center justify-center">
                                 <div className="text-center">
-                                    <h3 className="text-lg font-semibold text-green-700">
-                                        🕒 No upcoming tasks
+                                    <h3 className="text-sm md:text-base font-medium text-gray-600">
+                                        You didn't enroll in any exams yet, so choose your exam in onboarding page and create a roadmap so you can have tasks to work on.
                                     </h3>
-
-                                    <p className="mt-2 text-sm text-muted-foreground">
-                                        You don't have any tasks scheduled for the next 3 days.
-                                    </p>
                                 </div>
                             </CardContent>
-
                         </Card>
-                    )}
+                    ) : (
+                        <>
+
+                            {/* Today's Tasks */}
+                            <div className="mt-10 space-y-6">
+                                <div className="flex flex-col gap-2">
+                                    <h2 className="text-2xl font-bold text-blue-700">Today's Focus</h2>
+
+                                    {isTodaysTastksCompleted ? (
+
+                                        <div className="col-span-2 flex items-center gap-2 rounded-lg px-4 py-3 w-fit">
+                                            <CheckCircle2 className="h-4 w-4 shrink-0 text-green-600 dark:text-green-500" />
+
+                                            <p className="text-sm font-medium text-green-700 dark:text-green-400">
+                                                All tasks completed for today, Great job!
+                                            </p>
+
+                                        </div>
+
+                                    ) : (
+                                        <p className="text-muted-foreground">
+                                            Complete today's planned tasks across all your active exams.
+                                        </p>
+                                    )}
+                                </div>
+
+                                {groupedTasks.length === 0 ? (
+                                    <Card>
+                                        <CardContent className="flex h-40 items-center justify-center">
+                                            <div className="text-center">
+                                                <h3 className="text-lg font-semibold">
+                                                    🎉 Nothing planned today
+                                                </h3>
+
+                                                <p className="mt-2 text-sm text-muted-foreground">
+                                                    Enjoy your day or get ahead by starting upcoming tasks.
+                                                </p>
+                                            </div>
+                                        </CardContent>
+                                    </Card>
+                                ) : (
+                                    <div className="space-y-6 mt-8 grid gap-6 md:grid-cols-2">
+
+                                        {groupedTasks.map((group) => (
+                                            <motion.div
+                                                key={group.examId}
+                                                initial={{ opacity: 0, y: 30 }}
+                                                whileInView={{ opacity: 1, y: 0 }}
+                                                viewport={{ once: false, amount: 0.2 }}
+                                                transition={{ duration: 0.4 }}
+                                            >
+
+                                                <Card key={group.examId}>
+                                                    <CardHeader className="flex flex-row items-center justify-between space-y-0">
+                                                        <div className="flex flex-col space-y-2">
+                                                            <CardTitle>{group.examName}</CardTitle>
+
+                                                            <CardDescription>
+                                                                {group.tasks.length}{" "}
+                                                                {group.tasks.length === 1 ? "Task" : "Tasks"} Today
+                                                            </CardDescription>
+                                                        </div>
+
+                                                    </CardHeader>
+
+                                                    <CardContent className="space-y-3">
+                                                        {group.tasks.map((task) => (
+                                                            <motion.div
+                                                                key={task.id}
+                                                                layout
+                                                                initial={{ opacity: 0, y: 15 }}
+                                                                animate={{ opacity: 1, y: 0 }}
+                                                                exit={{ opacity: 0, scale: 0.96 }}
+                                                                whileHover={{ y: -2 }}
+                                                                transition={{ duration: 0.25 }}
+                                                                className="group flex flex-col gap-4 rounded-2xl border border-border/60 bg-card p-5 transition-all hover:border-primary/30 hover:shadow-md md:flex-row md:items-start md:justify-between"
+                                                            >
+                                                                <div className="flex gap-4">
+                                                                    <div className="mt-1 h-2.5 w-2.5 rounded-full bg-primary shrink-0" />
+
+                                                                    <div className="space-y-2">
+                                                                        <h4
+                                                                            className={`font-semibold transition-colors`}
+                                                                        >
+                                                                            {task.title}
+                                                                        </h4>
+
+                                                                        {task.description && (
+                                                                            <p className="text-sm leading-6 text-muted-foreground line-clamp-2">
+                                                                                {task.description}
+                                                                            </p>
+                                                                        )}
+
+
+                                                                        <span className="text-xs text-muted-foreground">
+                                                                            From{" "}
+                                                                            {new Date(task.start_date).toLocaleDateString("en-GB", {
+                                                                                day: "2-digit",
+                                                                                month: "short",
+                                                                            })}{" "}
+                                                                            to{" "}
+                                                                            {new Date(task.end_date).toLocaleDateString("en-GB", {
+                                                                                day: "2-digit",
+                                                                                month: "short",
+                                                                            })}
+                                                                        </span>
+
+
+                                                                        <div className="mt-2 flex flex-col gap-2">
+                                                                            <span className="text-xs text-muted-foreground">
+                                                                                From Week {task.week.week_number}
+                                                                            </span>
+                                                                            <Badge className="bg-gray-500 text-white">
+                                                                                {task.week.focus}
+                                                                            </Badge>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+
+                                                                <div className="flex items-center gap-3 flex-wrap justify-end">
+                                                                    {task.is_completed ? (
+
+                                                                        <CheckCircle2 className=" text-green-600" size={20} />
+                                                                    ) : (
+                                                                        <>
+                                                                            <AnimatePresence mode="wait">
+                                                                                {checkedTasks[task.id] && (
+                                                                                    <motion.div
+                                                                                        key="mark-done"
+                                                                                        initial={{
+                                                                                            opacity: 0,
+                                                                                            width: 0,
+                                                                                            x: 20,
+                                                                                        }}
+                                                                                        animate={{
+                                                                                            opacity: 1,
+                                                                                            width: "auto",
+                                                                                            x: 0,
+                                                                                        }}
+                                                                                        exit={{
+                                                                                            opacity: 0,
+                                                                                            width: 0,
+                                                                                            x: 20,
+                                                                                        }}
+                                                                                        transition={{
+                                                                                            duration: 0.25,
+                                                                                            ease: "easeInOut",
+                                                                                        }}
+                                                                                        className="overflow-hidden"
+                                                                                    >
+                                                                                        <Button
+                                                                                            size="sm"
+                                                                                            className="order-2 cursor-pointer md:order-1 mt-3 md:mt-0 hover:bg-green-700 hover:border-green-700 hover:text-white transition-colors"
+
+                                                                                            disabled={isUpdatingTask && updatingTaskId === task.id}
+                                                                                            onClick={() => updateSingleTask(task.id)}
+                                                                                        >
+                                                                                            Mark Done
+                                                                                        </Button>
+                                                                                    </motion.div>
+                                                                                )}
+                                                                            </AnimatePresence>
+                                                                            <Checkbox
+                                                                                checked={!!checkedTasks[task.id]}
+                                                                                className="cursor-pointer rounded-full border-2 border-green-700 transition-all hover:ring-4 hover:ring-green-500/20"
+                                                                                onCheckedChange={() =>
+                                                                                    handleCheckboxChange(task.id)
+                                                                                }
+                                                                            />
+                                                                        </>
+                                                                    )}
+                                                                </div>
+                                                            </motion.div>
+                                                        ))}
+                                                    </CardContent>
+                                                </Card>
+                                            </motion.div>
+                                        ))}
+                                    </div>
+                                )}
+                            </div>
+
+                            <div className="mt-10 space-y-2">
+                                <h2 className="text-2xl font-bold text-red-600">
+                                    Due Tasks
+                                </h2>
+
+                                <p className="text-muted-foreground">
+                                    These tasks are overdue and should be completed first.
+                                </p>
+                            </div>
+
+                            {
+                                overdueTasks.length > 0 ? (
+                                    <div className="space-y-6 mt-8 grid gap-6 md:grid-cols-2">
+                                        {overdueTasks.map((group) => (
+                                            <motion.div
+                                                key={group.examId}
+                                                initial={{ opacity: 0, y: 30 }}
+                                                whileInView={{ opacity: 1, y: 0 }}
+                                                viewport={{ once: false, amount: 0.1 }}
+                                                transition={{ duration: 0.4 }}
+                                            >
+
+                                                <Card key={group.examId}>
+                                                    <CardHeader className="flex flex-row items-center justify-between space-y-0">
+                                                        <div className="flex flex-col space-y-2">
+                                                            <CardTitle>{group.examName}</CardTitle>
+
+                                                            <CardDescription>
+                                                                {group.tasks.length}{" "}
+                                                                {group.tasks.length === 1 ? "Task" : "Tasks"} Today
+                                                            </CardDescription>
+                                                        </div>
+
+                                                    </CardHeader>
+
+                                                    <CardContent className="space-y-3">
+                                                        {group.tasks.map((task) => (
+                                                            <motion.div
+                                                                key={task.id}
+                                                                layout
+                                                                initial={{ opacity: 0, y: 15 }}
+                                                                animate={{ opacity: 1, y: 0 }}
+                                                                exit={{ opacity: 0, scale: 0.96 }}
+                                                                whileHover={{ y: -2 }}
+                                                                transition={{ duration: 0.25 }}
+                                                                className="group flex flex-col gap-4 rounded-2xl border border-border/60 bg-card p-5 transition-all hover:border-primary/30 hover:shadow-md md:flex-row md:items-start md:justify-between"
+                                                            >
+                                                                <div className="flex gap-4">
+                                                                    <div className="mt-1 h-2.5 w-2.5 rounded-full bg-primary shrink-0" />
+
+                                                                    <div className="space-y-2">
+                                                                        <h4
+                                                                            className={`font-semibold transition-colors ${task.is_completed
+                                                                                ? "text-muted-foreground line-through"
+                                                                                : "group-hover:text-primary"
+                                                                                }`}
+                                                                        >
+                                                                            {task.title}
+                                                                        </h4>
+
+                                                                        {task.description && (
+                                                                            <p className="text-sm leading-6 text-muted-foreground line-clamp-2">
+                                                                                {task.description}
+                                                                            </p>
+                                                                        )}
+
+                                                                        <span className="text-xs text-muted-foreground">
+                                                                            From{" "}
+                                                                            {new Date(task.start_date).toLocaleDateString("en-GB", {
+                                                                                day: "2-digit",
+                                                                                month: "short",
+                                                                            })}{" "}
+                                                                            to{" "}
+                                                                            {new Date(task.end_date).toLocaleDateString("en-GB", {
+                                                                                day: "2-digit",
+                                                                                month: "short",
+                                                                            })}
+                                                                        </span>
+
+                                                                        <div className="mt-4 flex flex-col gap-2">
+                                                                            <span className="text-xs text-muted-foreground">
+                                                                                From Week {task.week.week_number}
+                                                                            </span>
+                                                                            <Badge className="bg-gray-500 text-white">
+                                                                                {task.week.focus}
+                                                                            </Badge>
+                                                                        </div>
+                                                                    </div>
+                                                                </div>
+
+                                                                <div className="flex items-center gap-3 flex-wrap justify-end">
+                                                                    {task.is_completed ? (
+
+                                                                        <CheckCircle2 className=" text-green-600" size={20} />
+                                                                    ) : (
+                                                                        <>
+                                                                            <AnimatePresence mode="wait">
+                                                                                {checkedTasks[task.id] && (
+                                                                                    <motion.div
+                                                                                        key="mark-done"
+                                                                                        initial={{
+                                                                                            opacity: 0,
+                                                                                            width: 0,
+                                                                                            x: 20,
+                                                                                        }}
+                                                                                        animate={{
+                                                                                            opacity: 1,
+                                                                                            width: "auto",
+                                                                                            x: 0,
+                                                                                        }}
+                                                                                        exit={{
+                                                                                            opacity: 0,
+                                                                                            width: 0,
+                                                                                            x: 20,
+                                                                                        }}
+                                                                                        transition={{
+                                                                                            duration: 0.25,
+                                                                                            ease: "easeInOut",
+                                                                                        }}
+                                                                                        className="overflow-hidden"
+                                                                                    >
+                                                                                        <Button
+                                                                                            size="sm"
+                                                                                            className="order-2 cursor-pointer md:order-1 mt-3 md:mt-0 hover:bg-green-700 hover:border-green-700 hover:text-white transition-colors"
+
+                                                                                            disabled={isUpdatingTask && updatingTaskId === task.id}
+                                                                                            onClick={() => updateSingleTask(task.id)}
+                                                                                        >
+                                                                                            Mark Done
+                                                                                        </Button>
+                                                                                    </motion.div>
+                                                                                )}
+                                                                            </AnimatePresence>
+                                                                            <Checkbox
+                                                                                checked={!!checkedTasks[task.id]}
+                                                                                className="cursor-pointer rounded-full border-2 border-green-700 transition-all hover:ring-4 hover:ring-green-500/20"
+                                                                                onCheckedChange={() =>
+                                                                                    handleCheckboxChange(task.id)
+                                                                                }
+                                                                            />
+                                                                        </>
+                                                                    )}
+                                                                </div>
+                                                            </motion.div>
+                                                        ))}
+                                                    </CardContent>
+                                                </Card>
+                                            </motion.div>
+                                        ))}
+                                    </div>
+                                ) : (
+                                    <Card className="border-green-200 bg-green-50/40 dark:border-green-900 dark:bg-green-950/20">
+                                        <CardContent className="flex h-40 items-center justify-center">
+                                            <div className="text-center">
+                                                <h3 className="text-lg font-semibold text-green-600">
+                                                    🎉 No overdue tasks
+                                                </h3>
+
+                                                <p className="mt-2 text-sm text-muted-foreground">
+                                                    Great job! You're on track with your study plan.
+                                                </p>
+                                            </div>
+                                        </CardContent>
+                                    </Card>
+                                )
+                            }
+
+                            < div className="mt-10 space-y-2">
+                                <h2 className="text-2xl font-bold text-green-700">
+                                    Upcoming Tasks
+                                </h2>
+
+                                <p className="text-muted-foreground">
+                                    These tasks are scheduled for the next 3 days.
+                                </p>
+                            </div>
+
+                            {upcomingTasks.length > 0 ? (
+                                <div className="space-y-6 mt-8 grid gap-6 md:grid-cols-2">
+
+                                    {upcomingTasks.map((group) => (
+                                        <motion.div
+                                            key={group.examId}
+                                            initial={{ opacity: 0, y: 30 }}
+                                            whileInView={{ opacity: 1, y: 0 }}
+                                            viewport={{ once: false, amount: 0.2 }}
+                                            transition={{ duration: 0.4 }}
+                                        >
+
+                                            <Card key={group.examId}>
+                                                <CardHeader className="flex flex-row items-center justify-between space-y-0">
+                                                    <div className="flex flex-col space-y-2">
+                                                        <CardTitle>{group.examName}</CardTitle>
+
+                                                        <CardDescription>
+                                                            {group.tasks.length}{" "}
+                                                            {group.tasks.length === 1 ? "Task" : "Tasks"} Upcoming
+
+                                                        </CardDescription>
+                                                    </div>
+
+                                                </CardHeader>
+
+                                                <CardContent className="space-y-3">
+                                                    {group.tasks.map((task) => (
+                                                        <motion.div
+                                                            key={task.id}
+                                                            layout
+                                                            initial={{ opacity: 0, y: 15 }}
+                                                            animate={{ opacity: 1, y: 0 }}
+                                                            exit={{ opacity: 0, scale: 0.96 }}
+                                                            whileHover={{ y: -2 }}
+                                                            transition={{ duration: 0.25 }}
+                                                            className="group flex flex-col gap-4 rounded-2xl border border-border/60 bg-card p-5 transition-all hover:border-primary/30 hover:shadow-md md:flex-row md:items-start md:justify-between"
+                                                        >
+                                                            <div className="flex gap-4">
+                                                                <div className="mt-1 h-2.5 w-2.5 rounded-full bg-primary shrink-0" />
+
+                                                                <div className="space-y-2">
+                                                                    <h4
+                                                                        className={`font-semibold transition-colors ${task.is_completed
+                                                                            ? "text-muted-foreground line-through"
+                                                                            : "group-hover:text-primary"
+                                                                            }`}
+                                                                    >
+                                                                        {task.title}
+                                                                    </h4>
+
+                                                                    {task.description && (
+                                                                        <p className="text-sm leading-6 text-muted-foreground line-clamp-2">
+                                                                            {task.description}
+                                                                        </p>
+                                                                    )}
+
+                                                                    <span className="text-xs text-muted-foreground">
+                                                                        From{" "}
+                                                                        {new Date(task.start_date).toLocaleDateString("en-GB", {
+                                                                            day: "2-digit",
+                                                                            month: "short",
+                                                                        })}{" "}
+                                                                        to{" "}
+                                                                        {new Date(task.end_date).toLocaleDateString("en-GB", {
+                                                                            day: "2-digit",
+                                                                            month: "short",
+                                                                        })}
+                                                                    </span>
+
+                                                                    <div className="mt-4 flex flex-col gap-2">
+                                                                        <span className="text-xs text-muted-foreground">
+                                                                            From Week {task.week.week_number}
+                                                                        </span>
+                                                                        <Badge className="bg-gray-600 text-white">
+                                                                            {task.week.focus}
+                                                                        </Badge>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+
+                                                            <div className="flex items-center gap-3 flex-wrap justify-end">
+                                                                {task.is_completed ? (
+
+                                                                    <CheckCircle2 className=" text-green-600" size={20} />
+                                                                ) : (
+                                                                    <>
+                                                                        <AnimatePresence mode="wait">
+                                                                            {checkedTasks[task.id] && (
+                                                                                <motion.div
+                                                                                    key="mark-done"
+                                                                                    initial={{
+                                                                                        opacity: 0,
+                                                                                        width: 0,
+                                                                                        x: 20,
+                                                                                    }}
+                                                                                    animate={{
+                                                                                        opacity: 1,
+                                                                                        width: "auto",
+                                                                                        x: 0,
+                                                                                    }}
+                                                                                    exit={{
+                                                                                        opacity: 0,
+                                                                                        width: 0,
+                                                                                        x: 20,
+                                                                                    }}
+                                                                                    transition={{
+                                                                                        duration: 0.25,
+                                                                                        ease: "easeInOut",
+                                                                                    }}
+                                                                                    className="overflow-hidden"
+                                                                                >
+                                                                                    <Button
+                                                                                        size="sm"
+                                                                                        className="order-2 cursor-pointer md:order-1 mt-3 md:mt-0 hover:bg-green-700 hover:border-green-700 hover:text-white transition-colors"
+
+
+                                                                                        disabled={isUpdatingTask && updatingTaskId === task.id}
+                                                                                        onClick={() => updateSingleTask(task.id)}
+                                                                                    >
+                                                                                        Mark Done
+                                                                                    </Button>
+                                                                                </motion.div>
+                                                                            )}
+                                                                        </AnimatePresence>
+                                                                        <Checkbox
+                                                                            checked={!!checkedTasks[task.id]}
+                                                                            className="cursor-pointer rounded-full border-2 border-green-700 transition-all hover:ring-4 hover:ring-green-500/20"
+                                                                            onCheckedChange={() =>
+                                                                                handleCheckboxChange(task.id)
+                                                                            }
+                                                                        />
+                                                                    </>
+                                                                )}
+                                                            </div>
+                                                        </motion.div>
+                                                    ))}
+                                                </CardContent>
+                                            </Card>
+                                        </motion.div>
+                                    ))}
+                                </div>
+                            ) : (
+                                <Card className="border-green-200 bg-green-50/40 dark:border-green-900 dark:bg-green-950/20">
+                                    <CardContent className="flex h-40 items-center justify-center">
+                                        <div className="text-center">
+                                            <h3 className="text-lg font-semibold text-green-700">
+                                                🕒 No upcoming tasks
+                                            </h3>
+
+                                            <p className="mt-2 text-sm text-muted-foreground">
+                                                You don't have any tasks scheduled for the next 3 days.
+                                            </p>
+                                        </div>
+                                    </CardContent>
+
+                                </Card>
+                            )}
+
+                        </>
+                    )
+                    }
+
                 </div>
+
+
+
 
                 <div className="md:hidden h-screen px-10 flex justify-center items-center mt-10 space-y-2">
                     <span className="text-xl font-bold text-green-700">

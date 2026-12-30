@@ -7,6 +7,7 @@ import { RoadmapSchema } from "@/app/lib/zodSchema";
 import { Prisma } from "@/generated/prisma/client";
 import { NotificationType } from "@/generated/prisma/enums";
 import aimodels from "../types/aimodels";
+import { updateStreak } from "./action";
 
 const ai = new GoogleGenAI({});
 
@@ -163,9 +164,10 @@ export async function generateRoadmap(user_exam_id: number,
                             },
                         },
                     },
-                }
+                },
             }
         });
+
 
         if (!userExam) {
             throw new Error("UserExam not found");
@@ -305,188 +307,188 @@ export async function generateRoadmap(user_exam_id: number,
 
             // 4️⃣ AI Prompt
             const prompt = `
-You are an expert academic planner.
+        You are an expert academic planner.
 
-Create a personalized study roadmap for the exam "${exam.name}".
+        Create a personalized study roadmap for the exam "${exam.name}".
 
-Exam objective:
-${exam.aiContext}
+        Exam objective:
+        ${exam.aiContext}
 
-Before generating the roadmap, analyze:
+        Before generating the roadmap, analyze:
 
-- The total preparation duration.
-- The difficulty of each subject.
-- Dependencies between topics.
-- A logical learning order.
-- Revision and milestone placement.
+        - The total preparation duration.
+        - The difficulty of each subject.
+        - Dependencies between topics.
+        - A logical learning order.
+        - Revision and milestone placement.
 
-Then generate the roadmap.
+        Then generate the roadmap.
 
-The roadmap should help a student prepare effectively by breaking down the syllabus into manageable phases, weeks, and tasks.
+        The roadmap should help a student prepare effectively by breaking down the syllabus into manageable phases, weeks, and tasks.
 
-Preparation duration:
-${start_date.toDateString()} to ${end_date.toDateString()}
+        Preparation duration:
+        ${start_date.toDateString()} to ${end_date.toDateString()}
 
-Subjects and topics:
+        Subjects and topics:
 
-${subjects.map(subject => `
-Subject: ${subject.name}
+        ${subjects.map(subject => `
+        Subject: ${subject.name}
 
-${subject.topics.map((topic: any) => `
-- Topic ID: ${topic.id}
-  Name: ${topic.name}
-  Difficulty: ${topic.difficulty}
-  Description: ${topic.description ?? "N/A"}
-`).join("\n")}
-`).join("\n")}
+        ${subject.topics.map((topic: any) => `
+        - Topic ID: ${topic.id}
+          Name: ${topic.name}
+          Difficulty: ${topic.difficulty}
+          Description: ${topic.description ?? "N/A"}
+        `).join("\n")}
+        `).join("\n")}
 
-Roadmap Rules(VERY IMPORTANT):
+        Roadmap Rules(VERY IMPORTANT):
 
-1. Every week should contain 2 - 5 tasks depending on difficulty.
-2. Task descriptions must be ONE SHORT SENTENCE(10 - 20 words maximum).
-3. Do NOT write paragraphs.
-4. Keep titles short(2 - 6 words).
-5. Spread difficult topics across multiple weeks instead of merging them.
-6. Phases should group related subjects, not individual topics.
-7. The roadmap should feel like a university course with incremental progression.
-8. Roadmap description will be personalized(3–5 sentences) tailored to the user's profile, goals, current skill level, available time, and target exam. It should explain how this roadmap is specifically designed to help the user achieve their objective.
-9. Topics must appear in a logical prerequisite order.
-10. Avoid scheduling unrelated difficult topics in the same week.
-11. Reserve the final weeks for revision, mock tests, and weak - topic improvement.
-12. Do not repeat the same topic in multiple tasks unless it is a revision task.
-13. EVERY subject provided in the syllabus MUST be represented in at least one roadmap task.
-14. EVERY topic provided under EVERY subject MUST be covered in at least one roadmap task.
-15. No subject or topic may be completely skipped, even when the preparation duration is short.
-16. Complete syllabus coverage has higher priority than keeping the roadmap minimal. If necessary, combine related topics into the same task rather than omitting them.
-17. Before returning the roadmap, verify that every provided subject and every provided topic has been scheduled.
-18. The roadmap must achieve 100% syllabus coverage before allocating time to revision, mock tests, or weak-topic improvement.
-19. Difficult or lengthy topics may be distributed across multiple weeks, but they must still be explicitly covered.
-20. If multiple closely related topics can reasonably be studied together, they may be included in the same task to ensure complete syllabus coverage within the available preparation duration.
-21. A roadmap is invalid if even one provided subject or topic is missing from the scheduled tasks.
+        1. Every week should contain 2 - 5 tasks depending on difficulty.
+        2. Task descriptions must be ONE SHORT SENTENCE(10 - 20 words maximum).
+        3. Do NOT write paragraphs.
+        4. Keep titles short(2 - 6 words).
+        5. Spread difficult topics across multiple weeks instead of merging them.
+        6. Phases should group related subjects, not individual topics.
+        7. The roadmap should feel like a university course with incremental progression.
+        8. Roadmap description will be personalized(3–5 sentences) tailored to the user's profile, goals, current skill level, available time, and target exam. It should explain how this roadmap is specifically designed to help the user achieve their objective.
+        9. Topics must appear in a logical prerequisite order.
+        10. Avoid scheduling unrelated difficult topics in the same week.
+        11. Reserve the final weeks for revision, mock tests, and weak - topic improvement.
+        12. Do not repeat the same topic in multiple tasks unless it is a revision task.
+        13. EVERY subject provided in the syllabus MUST be represented in at least one roadmap task.
+        14. EVERY topic provided under EVERY subject MUST be covered in at least one roadmap task.
+        15. No subject or topic may be completely skipped, even when the preparation duration is short.
+        16. Complete syllabus coverage has higher priority than keeping the roadmap minimal. If necessary, combine related topics into the same task rather than omitting them.
+        17. Before returning the roadmap, verify that every provided subject and every provided topic has been scheduled.
+        18. The roadmap must achieve 100% syllabus coverage before allocating time to revision, mock tests, or weak-topic improvement.
+        19. Difficult or lengthy topics may be distributed across multiple weeks, but they must still be explicitly covered.
+        20. If multiple closely related topics can reasonably be studied together, they may be included in the same task to ensure complete syllabus coverage within the available preparation duration.
+        21. A roadmap is invalid if even one provided subject or topic is missing from the scheduled tasks.
 
-Date Constraints -
+        Date Constraints -
 
-        -All dates must lie between the preparation start and end dates.
-- Task dates must never overlap outside their week.
-- Weeks must be consecutive.
-- Phases must be consecutive.
-- Roadmap start_date must equal the earliest task start_date.
-- Roadmap end_date must equal the latest task end_date.
-- Every phase date range must fully contain its weeks.
-- Every week date range must fully contain its tasks.
-- Milestone dates must fall within the roadmap duration.
+                -All dates must lie between the preparation start and end dates.
+        - Task dates must never overlap outside their week.
+        - Weeks must be consecutive.
+        - Phases must be consecutive.
+        - Roadmap start_date must equal the earliest task start_date.
+        - Roadmap end_date must equal the latest task end_date.
+        - Every phase date range must fully contain its weeks.
+        - Every week date range must fully contain its tasks.
+        - Milestone dates must fall within the roadmap duration.
 
-TOPIC ID RULES — STRICTLY FOLLOW:
+        TOPIC ID RULES — STRICTLY FOLLOW:
 
-Every task MUST include a "topics" field containing an array of integer topic IDs.
+        Every task MUST include a "topics" field containing an array of integer topic IDs.
 
-The ONLY valid topic IDs are the exact IDs explicitly provided in the "Subjects and topics" section above.
+        The ONLY valid topic IDs are the exact IDs explicitly provided in the "Subjects and topics" section above.
 
-You MUST NOT:
-- invent topic IDs
-- guess topic IDs
-- generate new topic IDs
-- modify or transform topic IDs
-- use sequential IDs unless they are explicitly provided
-- use topic IDs from your general knowledge
-- use topic IDs that are not present in the provided syllabus
-- use topic names instead of IDs
-- create IDs based on topic position, subject position, or array index
+        You MUST NOT:
+        - invent topic IDs
+        - guess topic IDs
+        - generate new topic IDs
+        - modify or transform topic IDs
+        - use sequential IDs unless they are explicitly provided
+        - use topic IDs from your general knowledge
+        - use topic IDs that are not present in the provided syllabus
+        - use topic names instead of IDs
+        - create IDs based on topic position, subject position, or array index
 
-For every task, select topic IDs ONLY from the Topic ID values provided above.
+        For every task, select topic IDs ONLY from the Topic ID values provided above.
 
-Before returning the final JSON, internally verify EVERY integer inside every task's "topics" array against the provided Topic IDs.
+        Before returning the final JSON, internally verify EVERY integer inside every task's "topics" array against the provided Topic IDs.
 
-If a task cannot be associated with at least one of the provided Topic IDs, DO NOT create that task.
+        If a task cannot be associated with at least one of the provided Topic IDs, DO NOT create that task.
 
-NEVER return a topic ID that does not appear exactly in the provided Topic ID list.
+        NEVER return a topic ID that does not appear exactly in the provided Topic ID list.
 
-Example:
+        Example:
 
-If the provided topics contain:
-- Topic ID: 12
-- Topic ID: 18
-- Topic ID: 27
+        If the provided topics contain:
+        - Topic ID: 12
+        - Topic ID: 18
+        - Topic ID: 27
 
-Then these are valid:
-"topics": [12]
-"topics": [18, 27]
+        Then these are valid:
+        "topics": [12]
+        "topics": [18, 27]
 
-These are INVALID:
-"topics": [1]
-"topics": [13]
-"topics": [99]
+        These are INVALID:
+        "topics": [1]
+        "topics": [13]
+        "topics": [99]
 
-The topic IDs are database identifiers, NOT numbers that you should infer or generate.
+        The topic IDs are database identifiers, NOT numbers that you should infer or generate.
 
-Return ONLY the exact database topic IDs provided in the input.
+        Return ONLY the exact database topic IDs provided in the input.
 
-Return ONLY a single valid JSON object.
+        Return ONLY a single valid JSON object.
 
-The response must:
+        The response must:
 
-    -contain no markdown
-        - contain no code fences
-            - contain no explanations
-                - contain no comments
-                    - contain no trailing commas
-                        - contain no additional keys
-                            - exactly match the schema below:
+            -contain no markdown
+                - contain no code fences
+                    - contain no explanations
+                        - contain no comments
+                            - contain no trailing commas
+                                - contain no additional keys
+                                    - exactly match the schema below:
 
-    {
-        "title": "string",
-            "description": "string",
-                "start_date": "YYYY-MM-DD",
-                    "end_date": "YYYY-MM-DD",
+            {
+                "title": "string",
+                    "description": "string",
+                        "start_date": "YYYY-MM-DD",
+                            "end_date": "YYYY-MM-DD",
 
-                        "phases": [
-                            {
-                                "phase_name": "string",
-                                "description": "string",
-                                "duration": "string",
-                                "start_date": "YYYY-MM-DD",
-                                "end_date": "YYYY-MM-DD",
-
-                                "weeks": [
+                                "phases": [
                                     {
-                                        "week_number": 1,
-                                        "focus": "string",
+                                        "phase_name": "string",
+                                        "description": "string",
+                                        "duration": "string",
                                         "start_date": "YYYY-MM-DD",
                                         "end_date": "YYYY-MM-DD",
 
-                                        "tasks": [
+                                        "weeks": [
                                             {
-                                                "title": "string",
-                                                "description": "string",
+                                                "week_number": 1,
+                                                "focus": "string",
                                                 "start_date": "YYYY-MM-DD",
                                                 "end_date": "YYYY-MM-DD",
-                                                "topics": [1, 2, 3]
+
+                                                "tasks": [
+                                                    {
+                                                        "title": "string",
+                                                        "description": "string",
+                                                        "start_date": "YYYY-MM-DD",
+                                                        "end_date": "YYYY-MM-DD",
+                                                        "topics": [1, 2, 3]
+                                                    }
+                                                ]
                                             }
                                         ]
                                     }
-                                ]
-                            }
-                        ],
+                                ],
 
-                            "milestones": [
-                                {
-                                    "name": "string",
-                                    "goal": "string",
-                                    "target_date": "YYYY-MM-DD"
-                                }
-                            ]
-    }
+                                    "milestones": [
+                                        {
+                                            "name": "string",
+                                            "goal": "string",
+                                            "target_date": "YYYY-MM-DD"
+                                        }
+                                    ]
+            }
 
-Do NOT
+        Do NOT
 
-        - invent extra fields
-            - rename fields
-                - omit required fields
-                    - return null values
-                        - leave empty arrays unless unavoidable
-                            - use placeholder text such as "Task 1" or "Description"
+                - invent extra fields
+                    - rename fields
+                        - omit required fields
+                            - return null values
+                                - leave empty arrays unless unavoidable
+                                    - use placeholder text such as "Task 1" or "Description"
 
-                                `;
+                                        `;
 
 
             console.log("🟡 Sending prompt to AI:", new Date().toISOString());
@@ -945,16 +947,26 @@ Do NOT
             },
         });
 
-        // 8️⃣ Notification
-        await db.notification.create({
-            data: {
-                user_id: userExam.user_id,
-                message: `Your roadmap for ${exam.name} has been generated successfully!`,
-                user_exam_id: user_exam_id,
-                roadmap_id: roadmap.id,
-                type: NotificationType.ROADMAP,
-            },
-        });
+        try {
+            // 8️⃣ Notification
+            await db.notification.create({
+                data: {
+                    user_id: userExam.user_id,
+                    message: `Your roadmap for ${exam.name} has been generated successfully!`,
+                    user_exam_id: user_exam_id,
+                    roadmap_id: roadmap.id,
+                    type: NotificationType.ROADMAP,
+                },
+            });
+        } catch (notificationError) {
+            console.error("Failed to create notification:", notificationError);
+        }
+
+        try {
+            await updateStreak(userExam.user_id);
+        } catch (streakError) {
+            console.error("Failed to update streak:", streakError);
+        }
 
         revalidateTag(`roadmap-${user_exam_id}-user-${userExam.user_id}`, { expire: 0 });
         revalidateTag(`exam-${exam.id}`, { expire: 0 });

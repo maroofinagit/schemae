@@ -69,6 +69,7 @@ export const ModelName = {
   TestAttempt: 'TestAttempt',
   Notification: 'Notification',
   Resource: 'Resource',
+  UserStreak: 'UserStreak',
   Verification: 'Verification'
 } as const
 
@@ -351,6 +352,23 @@ export const ResourceScalarFieldEnum = {
 } as const
 
 export type ResourceScalarFieldEnum = (typeof ResourceScalarFieldEnum)[keyof typeof ResourceScalarFieldEnum]
+
+
+export const UserStreakScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  currentStreak: 'currentStreak',
+  longestStreak: 'longestStreak',
+  lastActiveDate: 'lastActiveDate',
+  calendarMonth: 'calendarMonth',
+  calendarYear: 'calendarYear',
+  activeDates: 'activeDates',
+  todayStudyNote: 'todayStudyNote',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type UserStreakScalarFieldEnum = (typeof UserStreakScalarFieldEnum)[keyof typeof UserStreakScalarFieldEnum]
 
 
 export const VerificationScalarFieldEnum = {
