@@ -307,6 +307,7 @@ export function HorStreak({
                                     onChange={(e) =>
                                         setStudyNote(e.target.value.slice(0, 120))
                                     }
+                                    disabled={isSubmitted}
                                     maxLength={120}
                                     placeholder="e.g. Revised binary search and practiced Java DSA..."
                                     className={cn(
@@ -317,7 +318,7 @@ export function HorStreak({
 
                                 <button
                                     type="submit"
-                                    disabled={!studyNote.trim()}
+                                    disabled={!studyNote.trim() || isSubmitted}
                                     className="flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-xl bg-primary px-3.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-40"
                                 >
                                     <Send className="size-3.5" />
