@@ -31,13 +31,11 @@ import { useNotificationStore } from "@/app/store/notificationStore";
 interface StreakOverviewProps {
     today?: Date;
     className?: string;
-    showCheckIn?: boolean;
 }
 
 export function HorStreak({
     today = new Date(),
     className,
-    showCheckIn = true,
 }: StreakOverviewProps) {
 
     const { streak, setStreak } = useNotificationStore();
@@ -287,7 +285,7 @@ export function HorStreak({
                 </div>
 
                 {/* Daily Study Check-in */}
-                {showCheckIn && (!isTodayLastActive || (isTodayLastActive && streak?.todayStudyNote)) && (
+                {(!isTodayLastActive || (isTodayLastActive && streak?.todayStudyNote)) && (
                     <div className="mt-7 border-t pt-5">
                         {!isSubmitted ? (
                             <div className="rounded-xl border bg-muted/20 p-4 sm:p-5">
