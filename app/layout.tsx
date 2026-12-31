@@ -182,7 +182,8 @@ export default async function RootLayout({
         <Toaster position="top-right" richColors />
         <Suspense fallback={null}>
           <Navbar />
-        </Suspense>        {children}
+        </Suspense>
+        {children}
         <Footer />
       </body>
     </html>

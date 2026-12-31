@@ -20,5 +20,7 @@ export default async function Navbar() {
         image: data.user.image || "/avatar.png",
     };
 
-    return <NavbarClient isAdmin={admin} initialUser={initialUser} unreadNotifications={unreadNotifications}/>;
+    const streaks = await getStreaks(data.session.userId);
+
+    return <NavbarClient isAdmin={admin} initialUser={initialUser} unreadNotifications={unreadNotifications} streaks={streaks}/>;
 }

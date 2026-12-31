@@ -1,6 +1,6 @@
 "use client";
 
-import { Flame } from "lucide-react";
+import { Check, Flame } from "lucide-react";
 import { format } from "date-fns";
 
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import { Calendar } from "@/components/ui/calendar";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import { FaCheckCircle } from "react-icons/fa";
 
 interface StreakCalendarProps {
     currentMonth: Date;
@@ -25,7 +26,6 @@ export function StreakCalendar({
     currentMonth,
     activeDates,
     today = new Date(),
-    lastActiveDate,
 }: StreakCalendarProps) {
 
     const router = useRouter();
@@ -38,15 +38,23 @@ export function StreakCalendar({
 
     const [open, setOpen] = useState(false);
 
+    const isStreakActiveToday = activeDates.includes(today.getDate());
+
     return (
         <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>
                 <Button
                     size="icon"
-                    className="rounded-full cursor-pointer"
+                    className="rounded-full cursor-pointer relative"
                     aria-label="View learning calendar"
                 >
                     <Flame className="size-6" />
+                    {!isStreakActiveToday ? (
+                        <span className="absolute top-1 -right-1 h-3 aspect-square rounded-full bg-red-500 border-2 border-white" />
+                    ) : (
+                        <FaCheckCircle className="absolute top-1 -right-1 h-3 aspect-square text-green-600 size-5" />
+                    )
+                    }
                 </Button>
             </PopoverTrigger>
 

@@ -1591,8 +1591,8 @@ export async function markAllNotificationsAsRead(notificationIds: number[]) {
 export async function getStreaks(userId: string) {
 
     'use cache';
-    cacheTag(`profileData-${userId}`);
-    cacheLife('hours');
+    cacheTag(`streaks-${userId}`);
+    cacheLife('hours'); // Cache for 30 seconds
 
     if (!userId) {
         console.error("❌ User ID is required to fetch streak.");
@@ -1690,6 +1690,8 @@ export async function updateStreak(
                     }),
                 },
             });
+
+        updateTag(`streaks-${userId}`); // Invalidate the cache for the user's streak
 
         return {
             success: true,

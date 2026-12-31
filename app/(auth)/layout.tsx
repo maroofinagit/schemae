@@ -7,6 +7,7 @@ import { UserProvider } from "@/app/context/userContext";
 import { getCurrentUser } from "@/app/actions/action";
 import StreakToast from "@/components/StreakNotification";
 import { getUserStudyRecap } from "../actions/streaks";
+import Navbar from "@/components/Navbar";
 
 export default async function AuthenticatedLayout({
     children,

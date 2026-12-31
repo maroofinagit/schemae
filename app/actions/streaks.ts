@@ -4,19 +4,17 @@
 import { headers } from "next/headers";
 import { auth } from "../lib/auth";
 import { db } from "../lib/db";
+import { cacheLife, cacheTag } from "next/cache";
 
 export async function getUserStudyRecap(userId: string) {
+    
+    'use cache';
+    cacheTag(`streaks-${userId}`);
+    cacheLife('hours'); // Cache for 30 seconds
+
 
     if (!userId) {
         throw new Error("User ID is required");
-    }
-
-    const session = await auth.api.getSession({
-        headers: await headers(),
-    });
-
-    if (!session || session.session === null){
-        throw new Error("Unauthorized");
     }
 
     const user = await db.user.findUnique({

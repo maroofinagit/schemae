@@ -306,7 +306,7 @@ export default function StreaksClient() {
                                     <span className="text-lg font-medium text-muted-foreground">
                                         {currentStreak === 1 ? "day" : "days"}
                                     </span>
-                                    
+
                                 </div>
                                 <p className="mt-1 text-sm font-medium text-muted-foreground">
                                     Current learning streak
@@ -327,30 +327,34 @@ export default function StreaksClient() {
                         </p>
                     </div>
 
-                    <div className="flex flex-col items-center justify-center rounded-2xl border border-orange-500/15 bg-background/60 p-6 text-center backdrop-blur-sm md:min-w-48">
-                        <div className="flex size-12 items-center justify-center rounded-full bg-orange-500/10">
-                            {status === "active" ? (
-                                <ShieldCheck className="size-6 text-green-500" />
-                            ) : (
-                                <Flame className="size-6 text-orange-500" />
-                            )}
+                    <div className="flex flex-col items-center justify-center gap-y-6">
+                        <div className="flex flex-col items-center justify-center rounded-2xl border border-orange-500/15 bg-background/60 p-6 text-center backdrop-blur-sm md:min-w-48">
+                            <div className="flex size-12 items-center justify-center rounded-full bg-orange-500/10">
+                                {status === "active" ? (
+                                    <ShieldCheck className="size-6 text-green-500" />
+                                ) : (
+                                    <Flame className="size-6 text-orange-500" />
+                                )}
+                            </div>
+
+                            <p className="mt-3 text-sm font-semibold">
+                                {status === "active"
+                                    ? "Active today"
+                                    : status === "pending"
+                                        ? "Ready to continue?"
+                                        : "Fresh start"}
+                            </p>
+
+                            <p className="mt-1 text-xs text-muted-foreground">
+                                {status === "active"
+                                    ? "You've checked in today."
+                                    : status === "pending"
+                                        ? "Today is your next opportunity."
+                                        : "A new day, a new beginning."}
+                            </p>
                         </div>
 
-                        <p className="mt-3 text-sm font-semibold">
-                            {status === "active"
-                                ? "Active today"
-                                : status === "pending"
-                                    ? "Ready to continue?"
-                                    : "Fresh start"}
-                        </p>
-
-                        <p className="mt-1 text-xs text-muted-foreground">
-                            {status === "active"
-                                ? "You've checked in today."
-                                : status === "pending"
-                                    ? "Today is your next opportunity."
-                                    : "A new day, a new beginning."}
-                        </p>
+                        <StreakShare />
                     </div>
                 </div>
             </motion.section>

@@ -45,9 +45,27 @@ type NavbarClientProps = {
         email: string;
         image: string;
     } | null;
+    streaks?: {
+        activeDates: number[];
+        calendarMonth: number;
+        calendarYear: number;
+        currentStreak: number;
+        id: string;
+        lastActiveDate: Date;
+        longestStreak: number;
+        todayStudyNote: string | null;
+    } | null
 };
 
-export default function NavbarClient({ isAdmin, unreadNotifications, initialUser }: NavbarClientProps) {
+export default function NavbarClient({ isAdmin, unreadNotifications, initialUser, streaks }: NavbarClientProps) {
+
+    const [sheetOpen, setSheetOpen] = useState(false);
+    const [menuOpen, setMenuOpen] = useState(false);
+    const [mounted, setMounted] = useState(false);
+
+    useEffect(() => {
+        setMounted(true);
+    }, []);
 
     const {
         streak,
@@ -106,9 +124,6 @@ export default function NavbarClient({ isAdmin, unreadNotifications, initialUser
         email: initialUser.email,
         image: initialUser.image,
     } : null);
-
-    const [sheetOpen, setSheetOpen] = useState(false);
-    const [menuOpen, setMenuOpen] = useState(false);
 
     // Fetch session using Better Auth
     useEffect(() => {
@@ -546,14 +561,21 @@ export default function NavbarClient({ isAdmin, unreadNotifications, initialUser
                     {/* {streak && ( */}
                     <div className="hidden lg:flex items-center gap-2">
 
-                        {isLoggedIn && streak && (
+                        {!mounted ? (
                             <StreakCalendar
                                 currentMonth={new Date()}
                                 lastActiveDate={streak?.lastActiveDate || new Date()}
                                 activeDates={streak?.activeDates || []}
                             />
-                        )}
-                        {/* )} */}
+                        ) : (
+                            <StreakCalendar
+                                currentMonth={new Date()}
+                                lastActiveDate={streaks?.lastActiveDate || new Date()}
+                                activeDates={streaks?.activeDates || []}
+                            />
+                        )
+
+                        }
 
                         {/* Right Side */}
 

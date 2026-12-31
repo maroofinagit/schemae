@@ -357,7 +357,7 @@ export default function TodaysClient({ todaysTasks }: { todaysTasks: any[] }) {
             )}
 
             <section>
-                <div className="md:block hidden min-h-screen space-y-6 pb-12 max-w-7xl mx-auto md:pt-36 pt-20 px-12">
+                <div className="md:block hidden min-h-screen space-y-6 pb-12 max-w-7xl mx-auto md:pt-28 pt-20 px-12">
                     {/* Hero */}
                     <div className="space-y-2 flex justify-between items-center">
                         <div>
