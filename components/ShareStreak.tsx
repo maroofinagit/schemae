@@ -25,6 +25,8 @@ export default function StreakShare({
     const [open, setOpen] = useState(false);
     const [loading, setLoading] = useState(false);
     const { studyRecap } = useNotificationStore();
+   
+    console.log("StreakShare studyRecap:", studyRecap);
 
     const generateImage = async () => {
         if (!cardRef.current) {

@@ -301,20 +301,16 @@ export default function LandingPage({
                             whileInView={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.6 }}
                             viewport={{ once: false, amount: 0.3 }}
-                            className="text-center mb-10 md:mb-14 flex items-center justify-between mx-auto max-w-xl gap-4"
+                            className="text-center mb-10 md:mb-14 flex flex-col items-start mx-auto w-fit gap-2"
                         >
-                            <div className="flex flex-col items-start gap-2">
-                                <h2 className="text-2xl md:text-4xl font-bold text-gray-900">
-                                    Welcome back,<br />
-                                    <span className="text-indigo-700"> {user.name}</span>
-                                </h2>
+                            <h2 className="text-2xl md:text-4xl font-bold text-gray-900">
+                                Welcome back,<br />
+                                <span className="text-indigo-700"> {user.name}</span>
+                            </h2>
 
-                                <p className="mt-3 text-gray-600 text-sm md:text-base">
-                                    Continue your preparation where you left off.
-                                </p>
-                            </div>
-
-                            <StreakShare />
+                            <p className="mt-3 text-gray-600 text-sm md:text-base">
+                                Continue your preparation where you left off.
+                            </p>
                         </motion.div>
 
                         <div className="grid gap-10 md:grid-cols-3 max-w-6xl mx-auto">
