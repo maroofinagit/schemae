@@ -849,7 +849,7 @@ export default function DashboardAnalytics({
                 <VisitMobile />
 
                 {/* Header */}
-                <div className="flex items-center justify-between gap-x-6">
+                <div className=" justify-between gap-x-6 md:flex-row flex flex-col items-center gap-6">
                     <div className="flex items-center gap-x-6">
                         <Image
                             src={dashboardUser?.image || "/avatar.png"}
