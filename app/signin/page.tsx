@@ -55,7 +55,7 @@ export default function SignInPage() {
                     setError("");
                     setEmail("");
                     setPassword("");
-                    router.push("/");
+                    window.location.href = "/";
                 },
                 onError: async (ctx) => {
                     if (ctx.error?.code === "INVALID_EMAIL_OR_PASSWORD") {
