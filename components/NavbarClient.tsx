@@ -561,21 +561,21 @@ export default function NavbarClient({ isAdmin, unreadNotifications, initialUser
                     {/* {streak && ( */}
                     <div className="hidden lg:flex items-center gap-2">
 
-                        {!mounted ? (
-                            <StreakCalendar
-                                currentMonth={new Date()}
-                                lastActiveDate={streak?.lastActiveDate || new Date()}
-                                activeDates={streak?.activeDates || []}
-                            />
-                        ) : (
-                            <StreakCalendar
-                                currentMonth={new Date()}
-                                lastActiveDate={streaks?.lastActiveDate || new Date()}
-                                activeDates={streaks?.activeDates || []}
-                            />
-                        )
-
-                        }
+                        {isLoggedIn && (
+                            !mounted ? (
+                                <StreakCalendar
+                                    currentMonth={new Date()}
+                                    lastActiveDate={streak?.lastActiveDate || new Date()}
+                                    activeDates={streak?.activeDates || []}
+                                />
+                            ) : (
+                                <StreakCalendar
+                                    currentMonth={new Date()}
+                                    lastActiveDate={streaks?.lastActiveDate || new Date()}
+                                    activeDates={streaks?.activeDates || []}
+                                />
+                            )
+                        )}
 
                         {/* Right Side */}
 
