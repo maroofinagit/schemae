@@ -84,6 +84,8 @@ export async function GET(request: Request) {
                                 "Roadmap generated successfully!",
                             roadmapId:
                                 result.roadmap_id,
+                            studyRecap:
+                                result.studyRecap,
                         });
 
                     } else {

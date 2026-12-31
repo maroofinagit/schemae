@@ -9,11 +9,13 @@ import { createUserExam } from '@/app/actions/action';
 import { playError, playNotification } from '@/app/lib/sound';
 import { useUser } from '@/app/context/userContext';
 import { Brain } from 'lucide-react';
+import { useNotificationStore } from '@/app/store/notificationStore';
 
 
 export default function ClientExamStart({ exam }: { exam: any }) {
 
     const { soundEnabled } = useUser();
+    const { setStreak, setStudyRecap } = useNotificationStore();
     const [loading, setLoading] = useState(false);
     const [elapsedSeconds, setElapsedSeconds] = useState(0);
     const [loadingMessage, setLoadingMessage] = useState('');
@@ -192,6 +194,21 @@ export default function ClientExamStart({ exam }: { exam: any }) {
                     if (soundEnabled) {
                         playNotification();
                     }
+
+                    setStudyRecap((prev) => data.studyRecap ?? prev); // Update studyRecap in the store if provided
+
+                    const updatedStreak = data.studyRecap?.streak ?? null;
+
+                    setStreak({
+                        currentStreak: updatedStreak?.current ?? 0,
+                        longestStreak: updatedStreak?.longest ?? 0,
+                        lastActiveDate: updatedStreak?.lastActiveDate ? updatedStreak.lastActiveDate : "",
+                        activeDates: updatedStreak?.activeDates ?? [],
+                        calendarMonth: updatedStreak?.calendarMonth ? updatedStreak.calendarMonth : 0,
+                        calendarYear: updatedStreak?.calendarYear ? updatedStreak.calendarYear : 0,
+                        todayStudyNote: "",
+                        id: updatedStreak?.id ? updatedStreak.id : "",
+                    })
 
                     toast.success(
                         "Roadmap generated successfully!"
@@ -435,10 +452,10 @@ export default function ClientExamStart({ exam }: { exam: any }) {
                                 <div className="h-2 w-full overflow-hidden rounded-full bg-gray-100">
                                     <div
                                         className={`h-full rounded-full transition-all duration-500 ease-out ${progress <= 20
-                                                ? "bg-blue-600"
-                                                : progress < 40
-                                                    ? "bg-yellow-500"
-                                                    : "bg-green-600"
+                                            ? "bg-blue-600"
+                                            : progress < 40
+                                                ? "bg-yellow-500"
+                                                : "bg-green-600"
                                             }`}
                                         style={{
                                             width: `${progress}%`,

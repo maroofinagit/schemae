@@ -546,7 +546,7 @@ export default function NavbarClient({ isAdmin, unreadNotifications, initialUser
                     {/* {streak && ( */}
                     <div className="hidden lg:flex items-center gap-2">
 
-                        {isLoggedIn && (
+                        {isLoggedIn && streak && (
                             <StreakCalendar
                                 currentMonth={new Date()}
                                 lastActiveDate={streak?.lastActiveDate || new Date()}

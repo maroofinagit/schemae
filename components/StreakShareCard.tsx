@@ -95,75 +95,14 @@ interface StudyRecapStoryProps {
     cardRef: React.RefObject<HTMLDivElement | null>;
 }
 
-const Stat = ({
-    icon: Icon,
-    label,
-    value,
-    suffix,
-    accent = false,
-}: {
-    icon: typeof Flame;
-    label: string;
-    value: string | number;
-    suffix?: string;
-    accent?: boolean;
-}) => (
-    <div className="rounded-2xl border border-white/9 bg-white/4.5 p-6 flex flex-col justify-between">
-        <div className="flex items-center justify-between">
-            <span className="text-[#A9B3C2] text-lg tracking-wide">
-                {label}
-            </span>
-            <Icon
-                size={26}
-                strokeWidth={1.7}
-                className={accent ? "text-[#E9AE55]" : "text-[#8F9BAB]"}
-            />
-        </div>
-
-        <div className="mt-5 flex items-baseline gap-2">
-            <span
-                className={`text-5xl font-bold tracking-tight ${accent ? "text-[#F1BB68]" : "text-[#F5F2EC]"
-                    }`}
-            >
-                {value}
-            </span>
-
-            {suffix && (
-                <span className="text-lg text-[#A9B3C2]">
-                    {suffix}
-                </span>
-            )}
-        </div>
-    </div>
-);
-
 export default function StreakShareCard({
     cardRef,
     recap,
 }: StudyRecapStoryProps) {
 
-    const { user, preparation, roadmap, tests, streak } = recap;
+    const { user } = recap;
 
     const displayName = user.name?.trim() || "A dedicated learner";
-
-    const examName =
-        preparation.examNames.length > 0
-            ? preparation.examNames.join(" · ")
-            : "Your learning journey";
-
-    const score = Math.round(tests.averageScore);
-
-    const improvement = tests.performanceImprovement;
-
-    const hours = Math.floor(tests.timeSpentMinutes / 60);
-    const minutes = tests.timeSpentMinutes % 60;
-
-    const studyTime =
-        hours > 0
-            ? `${hours}h ${minutes}m`
-            : `${minutes}m`;
-
-    const hasActivity = streak.activeDaysInStoredMonth > 0;
 
     return (
         <div
@@ -176,11 +115,11 @@ export default function StreakShareCard({
             }}
         >
             {/* BACKGROUND DETAILS */}
-            <div className="pointer-events-none absolute -right-32 -top-32 h-[550px] w-[550px] rounded-full bg-[#E9DFCC]/35 blur-3xl" />
-            <div className="pointer-events-none absolute -bottom-32 -left-32 h-[500px] w-[500px] rounded-full bg-[#E7E9E4]/60 blur-3xl" />
+            <div className="pointer-events-none absolute -right-32 -top-32 h-137.5 w-137.5 rounded-full bg-[#E9DFCC]/35 blur-3xl" />
+            <div className="pointer-events-none absolute -bottom-32 -left-32 h-125 w-125 rounded-full bg-[#E7E9E4]/60 blur-3xl" />
 
             {/* MAIN CONTENT */}
-            <div className="relative flex h-full flex-col px-[88px] py-[105px] "
+            <div className="relative flex h-full flex-col px-18 mt-40"
                 style={{
                     transform: "scale(0.82)",
                     transformOrigin: "top left",
@@ -192,104 +131,97 @@ export default function StreakShareCard({
                 {/* HEADER */}
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-5">
-                        <div className="flex h-[76px] w-[76px] items-center justify-center rounded-[22px] bg-[#252D35] text-white">
-                            <GraduationCap size={42} strokeWidth={1.7} />
+                        <div className="flex relative h-19 w-19 items-center justify-center rounded-full overflow-hidden bg-[#252D35] text-white">
+                            <img src="/logo.png" alt="Schemae Logo" className="absolute h-full w-full object-contain" />
                         </div>
 
                         <div>
                             <p className="text-[39px] font-bold tracking-[0.13em]">
                                 SCHEMAE
                             </p>
-                            <p className="text-[19px] tracking-[0.2em] text-[#A4773E] uppercase">
+                            <p className="text-[22px] tracking-[0.2em] text-[#a1671a] uppercase">
                                 Your learning journey
                             </p>
                         </div>
                     </div>
 
-                    <p className="text-[19px] font-semibold tracking-[0.15em] text-[#A4773E]">
+                    <p className="text-[29px] font-bold tracking-[0.15em] text-[#A4773E]">
                         STUDY RECAP
                     </p>
                 </div>
 
                 {/* INTRODUCTION */}
-                <div className="mt-[105px]">
-                    <p className="text-[24px] font-semibold tracking-[0.2em] text-[#A4773E] uppercase">
-                        Every step matters.
-                    </p>
+                <div className="mt-12 flex items-center justify-between gap-10">
 
-                    <h1 className="mt-7 text-[88px] font-semibold leading-[1.08] tracking-[-0.055em]">
-                        Look how far
-                        <br />
-                        you've come.
-                    </h1>
+                    <div className="w-2/3 flex flex-col gap-2">
 
-                    <p className="mt-8 text-[49px] font-medium italic text-[#A4773E]">
-                        {recap.user.name || "Dedicated Learner"}
-                    </p>
+                        <h1 className="mt-7 text-[88px] font-bold leading-[1.08] tracking-[-0.055em]">
+                            Look how far
+                            <br />
+                            you've come.
+                        </h1>
 
-                    <div className="mt-5 flex items-center gap-4 text-[27px] text-[#77736C]">
-                        <BookOpen size={29} />
-                        <span className="leading-snug">
-                            {recap.preparation.examNames?.length
-                                ? recap.preparation.examNames.join("  ·  ")
-                                : "Your learning journey"}
-                        </span>
-                    </div>
-                </div>
+                        <p className="mt-8 text-[49px] font-semibold italic text-[#A4773E]">
+                            {displayName || "Dedicated Learner"}
+                        </p>
 
-                {/* PREPARATION */}
-                <div className="mt-[90px] border-y border-[#D9D0C2] py-[48px]">
-                    <div className="mb-[42px] flex items-center justify-between">
-                        <h2 className="text-[37px] font-bold tracking-[0.12em] uppercase">
-                            Your Preparation
-                        </h2>
-
-                        <BookMarked size={34} className="text-[#A4773E]" />
+                        <div className="mt-5 flex items-center gap-4 text-[32px] text-[#77736C]">
+                            <span className="leading-snug tracking-wide font-semibold">
+                                {recap.preparation.examNames?.length
+                                    ? recap.preparation.examNames.join("  |  ")
+                                    : "Your learning journey"}
+                            </span>
+                        </div>
                     </div>
 
-                    <div className="grid grid-cols-3 gap-5">
+
+
+                    <div className="flex flex-col w-1/3 items-start justify-between gap-y-16 h-full tracking-wide">
                         <div>
-                            <p className="text-[76px] font-semibold leading-none tabular-nums">
+                            <p className="text-[76px] font-bold leading-none tabular-nums">
                                 {recap.preparation.examsEnrolled}
                             </p>
-                            <p className="mt-5 text-[25px] leading-snug text-[#77736C]">
+                            <p className="mt-5 text-[40px] leading-snug text-[#77736C]">
                                 Exams enrolled
                             </p>
                         </div>
 
                         <div>
-                            <p className="text-[76px] font-semibold leading-none tabular-nums">
+                            <p className="text-[76px] font-bold leading-none tabular-nums">
                                 {recap.preparation.subjectsCovered}
-                                <span className="text-[37px] font-normal text-[#A4773E]">
+                                <span className="text-[42px] font-semibold text-[#A4773E]">
                                     /{recap.preparation.totalSubjects}
                                 </span>
                             </p>
-                            <p className="mt-5 text-[25px] leading-snug text-[#77736C]">
+                            <p className="mt-5 text-[40px] leading-snug text-[#77736C]">
                                 Subjects covered
                             </p>
                         </div>
 
                         <div>
-                            <p className="text-[76px] font-semibold leading-none tabular-nums">
+                            <p className="text-[76px] font-bold leading-none tabular-nums">
                                 {recap.preparation.topicsCovered}
-                                <span className="text-[37px] font-normal text-[#A4773E]">
+                                <span className="text-[42px] font-semibold text-[#A4773E]">
                                     /{recap.preparation.totalTopics}
                                 </span>
                             </p>
-                            <p className="mt-5 text-[25px] leading-snug text-[#77736C]">
+                            <p className="mt-5 text-[40px] leading-snug text-[#77736C]">
                                 Topics covered
                             </p>
                         </div>
                     </div>
+
+
                 </div>
 
+
                 {/* ROADMAP PROGRESS */}
-                <div className="mt-[85px]">
+                <div className="mt-20 flex flex-col gap-y-0">
                     <div className="flex items-center justify-between">
                         <div className="flex items-center gap-5">
-                            <Target size={39} className="text-[#A4773E]" />
+                            <Target className="text-[#A4773E] size-12" />
 
-                            <h2 className="text-[37px] font-bold tracking-[0.09em] uppercase">
+                            <h2 className="text-[40px] font-bold tracking-[0.09em] uppercase">
                                 Roadmap Progress
                             </h2>
                         </div>
@@ -299,7 +231,7 @@ export default function StreakShareCard({
                         </p>
                     </div>
 
-                    <div className="mt-8 h-[22px] w-full overflow-hidden rounded-full bg-[#E5DFD4]">
+                    <div className="mt-8 h-5.5 w-full overflow-hidden rounded-full bg-[#E5DFD4]">
                         <div
                             className="h-full rounded-full bg-[#A4773E]"
                             style={{
@@ -311,8 +243,8 @@ export default function StreakShareCard({
                         />
                     </div>
 
-                    <p className="mt-6 text-[26px] text-[#77736C]">
-                        <span className="font-semibold text-[#252D35]">
+                    <p className="mt-12 text-[44px] text-[#77736C] font-semibold">
+                        <span className="font-bold text-[#252D35]">
                             {recap.roadmap.completedTasks}
                         </span>
                         {" "}of {recap.roadmap.totalTasks} learning tasks completed
@@ -320,54 +252,50 @@ export default function StreakShareCard({
                 </div>
 
                 {/* LEARNING STREAK */}
-                <div className="mt-[85px] rounded-[35px] bg-[#252D35] px-[48px] py-[52px] text-[#F7F5F0]">
+                <div className="mt-18 rounded-[35px] bg-[#252D35] px-12 py-13 text-[#F7F5F0]">
                     <div className="flex items-center justify-between">
-                        <div>
-                            <p className="text-[21px] font-semibold tracking-[0.2em] text-[#D6B47F] uppercase">
-                                Consistency counts
-                            </p>
 
-                            <h2 className="mt-4 text-[43px] font-semibold">
-                                Your Learning Streak
-                            </h2>
-                        </div>
+                        <p className="text-[36px] font-bold tracking-[0.2em] text-[#D6B47F] uppercase">
+                            Consistency counts
+                        </p>
 
-                        <div className="flex h-[90px] w-[90px] items-center justify-center rounded-full bg-[#AD793D]/20">
+
+                        <div className="flex h-22.5 w-22.5 items-center justify-center rounded-full bg-[#AD793D]/20">
                             <Flame
-                                size={55}
-                                className="text-[#D6B47F]"
+
+                                className="text-[#D6B47F] size-16"
                                 strokeWidth={1.7}
                             />
                         </div>
                     </div>
 
-                    <div className="mt-[55px] grid grid-cols-3 divide-x divide-white/15">
+                    <div className="mt-8 grid grid-cols-3 divide-x divide-white/15">
                         <div className="pr-5">
-                            <p className="text-[83px] font-bold leading-none tabular-nums text-[#F1C783]">
+                            <p className="text-[90px] font-bold leading-none tabular-nums text-[#F1C783]">
                                 {recap.streak.current}
                             </p>
 
-                            <p className="mt-5 text-[23px] text-[#D8D2C8]">
+                            <p className="mt-5 text-[42px] text-[#D8D2C8]">
                                 Current streak
                             </p>
                         </div>
 
                         <div className="px-7">
-                            <p className="text-[83px] font-bold leading-none tabular-nums">
+                            <p className="text-[90px] font-bold leading-none tabular-nums">
                                 {recap.streak.longest}
                             </p>
 
-                            <p className="mt-5 text-[23px] text-[#D8D2C8]">
+                            <p className="mt-5 text-[42px] text-[#D8D2C8]">
                                 Longest streak
                             </p>
                         </div>
 
                         <div className="pl-7">
-                            <p className="text-[83px] font-bold leading-none tabular-nums">
+                            <p className="text-[90px] font-bold leading-none tabular-nums">
                                 {recap.streak.activeDaysInStoredMonth}
                             </p>
 
-                            <p className="mt-5 text-[23px] text-[#D8D2C8]">
+                            <p className="mt-5 text-[42px] text-[#D8D2C8]">
                                 Active days
                             </p>
                         </div>
@@ -375,78 +303,59 @@ export default function StreakShareCard({
                 </div>
 
                 {/* TEST PERFORMANCE */}
-                {recap.tests.attempted > 0 && (
-                    <div className="mt-[85px]">
-                        <div className="mb-[38px] flex items-center gap-5">
-                            <ChartNoAxesCombined
-                                size={38}
-                                className="text-[#A4773E]"
-                            />
+                <div className="mt-21.25">
+                    <div className="mb-9.5 flex items-center gap-x-8">
+                        <ChartNoAxesCombined
+                            className="text-[#A4773E] size-16"
+                        />
 
-                            <h2 className="text-[37px] font-bold tracking-[0.1em] uppercase">
-                                Test Performance
-                            </h2>
-                        </div>
-
-                        <div className="grid grid-cols-3 gap-5">
-                            <div>
-                                <p className="text-[76px] font-semibold leading-none tabular-nums">
-                                    {Math.round(recap.tests.averageScore)}%
-                                </p>
-
-                                <p className="mt-5 text-[25px] text-[#77736C]">
-                                    Average score
-                                </p>
-                            </div>
-
-                            <div>
-                                <p className="text-[76px] font-semibold leading-none tabular-nums text-[#A4773E]">
-                                    {Math.round(recap.tests.highestScore)}%
-                                </p>
-
-                                <p className="mt-5 text-[25px] text-[#77736C]">
-                                    Best score
-                                </p>
-                            </div>
-
-                            <div>
-                                <p className="text-[76px] font-semibold leading-none tabular-nums">
-                                    {recap.tests.attempted}
-                                </p>
-
-                                <p className="mt-5 text-[25px] text-[#77736C]">
-                                    Tests attempted
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                )}
-
-                {/* CLOSING */}
-                <div className="mt-auto border-t border-[#D9D0C2] pt-[48px] text-center">
-                    <p className="text-[49px] font-semibold tracking-tight">
-                        Small steps. Big ambitions.
-                    </p>
-
-                    <p className="mt-5 text-[27px] leading-relaxed text-[#77736C]">
-                        Keep learning. Keep growing.
-                        <br />
-                        Keep showing up.
-                    </p>
-
-                    <div className="my-[35px] flex items-center justify-center gap-6">
-                        <span className="h-px w-[85px] bg-[#AD793D]/50" />
-
-                        <Sparkles size={30} className="text-[#A4773E]" />
-
-                        <span className="h-px w-[85px] bg-[#AD793D]/50" />
+                        <h2 className="text-[40px] font-bold tracking-widest uppercase">
+                            Test Performance
+                        </h2>
                     </div>
 
-                    <p className="text-[23px] font-bold tracking-[0.3em] text-[#A4773E]">
-                        MADE WITH SCHEMAE
+                    <div className="flex items-center justify-between gap-x-10">
+                        <div>
+                            <p className="text-[76px] font-semibold leading-none tabular-nums">
+                                {Math.round(recap.tests.averageScore)}%
+                            </p>
+
+                            <p className="mt-5 text-[40px] text-[#77736C]">
+                                Average score
+                            </p>
+                        </div>
+
+                        <div>
+                            <p className="text-[76px] font-semibold leading-none tabular-nums text-[#A4773E]">
+                                {Math.round(recap.tests.highestScore)}%
+                            </p>
+
+                            <p className="mt-5 text-[40px] text-[#77736C]">
+                                Best score
+                            </p>
+                        </div>
+
+                        <div>
+                            <p className="text-[76px] font-semibold leading-none tabular-nums">
+                                {recap.tests.attempted}
+                            </p>
+
+                            <p className="mt-5 text-[40px] text-[#77736C]">
+                                Tests attempted
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                {/* CTA */}
+                <div className="mt-12">
+                    <p className=" text-[40px] font-semibold text-[#77736C]">
+                        Visit <span className="text-[#A4773E] font-bold">www.schemae.vercel.app</span> to explore more.
                     </p>
                 </div>
+
             </div>
+            <Target className="text-[#A4773E] size-12 absolute bottom-10 right-10" />
         </div>
     );
 }

@@ -60,6 +60,7 @@ export async function GET(request: Request) {
                         type: "completed",
                         message: "Test generated successfully!",
                         success: true,
+                        studyRecap: result.studyRecap,
                     });
                 } else {
                     send({

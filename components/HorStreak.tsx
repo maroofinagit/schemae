@@ -38,7 +38,7 @@ export function HorStreak({
     className,
 }: StreakOverviewProps) {
 
-    const { streak, setStreak } = useNotificationStore();
+    const { streak, setStreak, setStudyRecap } = useNotificationStore();
     const [studyNote, setStudyNote] = useState(streak?.todayStudyNote || "");
     const { id } = useUser();
 
@@ -132,6 +132,21 @@ export function HorStreak({
         }
 
         setStreak(response.streak ?? null); // Update the streak in the store
+        if (response.streak) {
+            setStudyRecap((prev) => ({
+                ...prev!,
+                streak: {
+                    ...prev!.streak,
+                    current: response.streak.currentStreak,
+                    longest: response.streak.longestStreak,
+                    lastActiveDate: response.streak.lastActiveDate,
+                    activeDaysInStoredMonth: response.streak.activeDates.length,
+                    activeDates: response.streak.activeDates,
+                    calendarMonth: response.streak.calendarMonth,
+                    calendarYear: response.streak.calendarYear,
+                },
+            }));
+        }
         toast.success("Streak maintained! Your learning effort for today counts.");
         setIsSubmitted(true);
     };

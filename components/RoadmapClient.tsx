@@ -15,6 +15,7 @@ import { Badge } from "./ui/badge";
 import { playNotification, playError } from "@/app/lib/sound";
 import { useUser } from "@/app/context/userContext";
 import { useRouter } from "next/navigation";
+import { useNotificationStore } from "@/app/store/notificationStore";
 
 
 export default function RoadmapClient({ roadmap }: { roadmap: Roadmap }) {
@@ -25,8 +26,7 @@ export default function RoadmapClient({ roadmap }: { roadmap: Roadmap }) {
     const [expandedWeeks, setExpandedWeeks] = useState<Record<number, (number | undefined)[]>>({});
     const [isExpandedAll, setIsExpandedAll] = useState(false);
     const [search, setSearch] = useState("");
-
-    const router = useRouter();
+    const { setStudyRecap, setStreak } = useNotificationStore(); // to update studyRecap after task/milestone completion
 
     // task -> checked
     const [checkedTasks, setCheckedTasks] = useState<Record<number, boolean>>({});
@@ -184,6 +184,20 @@ export default function RoadmapClient({ roadmap }: { roadmap: Roadmap }) {
                 });
             }
 
+            setStudyRecap((prev) => res.studyRecap ?? prev); // Update studyRecap in the store if provided
+            const updatedStreak = res.studyRecap?.streak ?? null;
+
+            setStreak({
+                currentStreak: updatedStreak?.current ?? 0,
+                longestStreak: updatedStreak?.longest ?? 0,
+                lastActiveDate: updatedStreak?.lastActiveDate ? updatedStreak.lastActiveDate : "",
+                activeDates: updatedStreak?.activeDates ?? [],
+                calendarMonth: updatedStreak?.calendarMonth ? updatedStreak.calendarMonth : 0,
+                calendarYear: updatedStreak?.calendarYear ? updatedStreak.calendarYear : 0,
+                todayStudyNote: "",
+                id: updatedStreak?.id ? updatedStreak.id : "",
+            });
+
         } catch (err) {
             console.error(err);
             if (soundEnabled) {
@@ -223,6 +237,22 @@ export default function RoadmapClient({ roadmap }: { roadmap: Roadmap }) {
             }));
 
             setCheckedMilestones((prev) => ({ ...prev, [milestoneId]: false }));
+
+            setStudyRecap((prev) => res.studyRecap ?? prev); // Update studyRecap in the store if provided
+
+            const updatedStreak = res.studyRecap?.streak ?? null;
+
+            setStreak({
+                currentStreak: updatedStreak?.current ?? 0,
+                longestStreak: updatedStreak?.longest ?? 0,
+                lastActiveDate: updatedStreak?.lastActiveDate ? updatedStreak.lastActiveDate : "",
+                activeDates: updatedStreak?.activeDates ?? [],
+                calendarMonth: updatedStreak?.calendarMonth ? updatedStreak.calendarMonth : 0,
+                calendarYear: updatedStreak?.calendarYear ? updatedStreak.calendarYear : 0,
+                todayStudyNote: "",
+                id: updatedStreak?.id ? updatedStreak.id : "",
+            })
+
         } catch (err) {
             console.error(err);
             if (soundEnabled) {

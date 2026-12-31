@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { submitTest } from "@/app/actions/test";
 import { useUser } from "@/app/context/userContext";
 import { playError, playNotification } from "@/app/lib/sound";
+import { useNotificationStore } from "@/app/store/notificationStore";
 
 interface Question {
     id: number;
@@ -31,7 +32,8 @@ interface TestProps {
 
 export default function TestClient({ test, userExamId }: TestProps) {
 
-    const {soundEnabled} = useUser();
+    const { soundEnabled } = useUser();
+    const { setStreak, setStudyRecap } = useNotificationStore();
 
     // =========================
     // FULLSCREEN DETECTION
@@ -236,10 +238,29 @@ export default function TestClient({ test, userExamId }: TestProps) {
             toast.success("Test submitted successfully!", {
                 id: toastId,
             });
-            
+
             // remove saved localstorage
             localStorage.removeItem(`test-${test.id}`);
-            
+
+            // update streak and study recap in notification store
+            if (res.studyRecap) {
+                setStudyRecap(res.studyRecap);
+            }
+            if (res.studyRecap?.streak) {
+                const updatedStreak = res.studyRecap.streak;
+
+                setStreak({
+                    id: updatedStreak.id ? updatedStreak.id : "",
+                    currentStreak: updatedStreak.current,
+                    longestStreak: updatedStreak.longest,
+                    lastActiveDate: updatedStreak.lastActiveDate ? updatedStreak.lastActiveDate : "",
+                    activeDates: updatedStreak.activeDates,
+                    calendarMonth: updatedStreak.calendarMonth ? updatedStreak.calendarMonth : 0,
+                    calendarYear: updatedStreak.calendarYear ? updatedStreak.calendarYear : 0,
+                    todayStudyNote: ""
+                });
+            }
+
             // optional redirect
             router.push(`/user-exam/${userExamId}/tests/${test.id}/result`);
             setSubmitting(false);

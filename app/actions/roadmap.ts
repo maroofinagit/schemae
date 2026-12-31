@@ -8,6 +8,8 @@ import { Prisma } from "@/generated/prisma/client";
 import { NotificationType } from "@/generated/prisma/enums";
 import aimodels from "../types/aimodels";
 import { updateStreak } from "./action";
+import { getUserStudyRecap } from "./streaks";
+import { StudyRecap } from "../store/notificationStore";
 
 const ai = new GoogleGenAI({});
 
@@ -968,6 +970,13 @@ export async function generateRoadmap(user_exam_id: number,
             console.error("Failed to update streak:", streakError);
         }
 
+        let studyRecap : StudyRecap | null = null;
+        try {
+            studyRecap = await getUserStudyRecap(userExam.user_id);
+        } catch (studyRecapError) {
+            console.error("Failed to generate study recap:", studyRecapError);
+        }
+
         revalidateTag(`roadmap-${user_exam_id}-user-${userExam.user_id}`, { expire: 0 });
         revalidateTag(`exam-${exam.id}`, { expire: 0 });
         revalidateTag(`exams`, { expire: 0 });
@@ -989,6 +998,7 @@ export async function generateRoadmap(user_exam_id: number,
         return {
             success: true,
             roadmap_id: roadmap.id,
+            studyRecap,
         };
 
     } catch (err: any) {

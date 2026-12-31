@@ -11,6 +11,7 @@ import { motion } from "framer-motion";
 import { useUser } from "@/app/context/userContext";
 import { playError, playNotification } from "@/app/lib/sound";
 import { Brain } from "lucide-react";
+import { useNotificationStore } from "@/app/store/notificationStore";
 
 type Test = {
     testId: number;
@@ -237,7 +238,6 @@ function TestSection({
     markTestAsGive: (testId: number) => void;
 }) {
 
-
     return (
         <div>
             <h2 className="text-xl font-semibold mb-4">{title}</h2>
@@ -299,6 +299,8 @@ function TestCard({
 }) {
 
     const { soundEnabled } = useUser();
+    const { setStreak, setStudyRecap } = useNotificationStore();
+
 
     function startMessageLoop(
         messages: string[],
@@ -400,9 +402,25 @@ function TestCard({
                             "✅ Test generated:",
                             data.testId
                         );
+                        
                         setProgress(100);
                         setLoadingMessage("Test generated successfully! Click on GIVE once the test is ready."
                         );
+
+                        setStudyRecap((prev) => data.studyRecap ?? prev); // Update studyRecap in the store if provided
+
+                        const updatedStreak = data.studyRecap?.streak ?? null;
+
+                        setStreak({
+                            currentStreak: updatedStreak?.current ?? 0,
+                            longestStreak: updatedStreak?.longest ?? 0,
+                            lastActiveDate: updatedStreak?.lastActiveDate ? updatedStreak.lastActiveDate : "",
+                            activeDates: updatedStreak?.activeDates ?? [],
+                            calendarMonth: updatedStreak?.calendarMonth ? updatedStreak.calendarMonth : 0,
+                            calendarYear: updatedStreak?.calendarYear ? updatedStreak.calendarYear : 0,
+                            todayStudyNote: "",
+                            id: updatedStreak?.id ? updatedStreak.id : "",
+                        })
 
                         eventSource.close();
 

@@ -76,6 +76,7 @@ export interface StudyRecap {
     };
 
     streak: {
+        id: string | null;
         current: number;
         longest: number;
         lastActiveDate: Date | null;
@@ -116,10 +117,11 @@ export function UserProvider({
         user.soundEnabled
     );
 
-    const { setStreak } = useNotificationStore();
+    const { setStreak, setStudyRecap } = useNotificationStore();
 
     useEffect(() => {
         setStreak(user.streaks);
+        setStudyRecap(studyRecap);
     }, [user.streaks, setStreak]);
 
     return (

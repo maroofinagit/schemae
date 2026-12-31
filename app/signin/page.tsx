@@ -10,9 +10,7 @@ import { CiMail } from "react-icons/ci";
 import { FiLoader } from "react-icons/fi";
 import { authClient } from "@/app/lib/auth-client";
 import { toast } from "sonner";
-import { se } from "date-fns/locale";
 import { checkEmailExistsLogin } from "@/app/actions/action";
-import { s } from "framer-motion/client";
 
 export default function SignInPage() {
     const router = useRouter();

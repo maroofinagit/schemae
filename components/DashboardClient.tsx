@@ -99,7 +99,7 @@ export default function DashboardAnalytics({
     dashboardUser: DashboardUser;
 }) {
     const { soundEnabled, name } = useUser();
-    const { streak } = useNotificationStore();
+    const { setStreak, setStudyRecap } = useNotificationStore();
     const exams = dashboardUser?.exams || [];
     const [newExams, setNewExams] = useState(exams);
     const [selectedExam, setSelectedExam] = useState(
@@ -496,6 +496,21 @@ export default function DashboardAnalytics({
                 if (soundEnabled) {
                     playNotification();
                 }
+
+                setStudyRecap((prev) => data.studyRecap ?? prev); // Update studyRecap in the store if provided
+
+                const updatedStreak = data.studyRecap?.streak ?? null;
+
+                setStreak({
+                    currentStreak: updatedStreak?.current ?? 0,
+                    longestStreak: updatedStreak?.longest ?? 0,
+                    lastActiveDate: updatedStreak?.lastActiveDate ? updatedStreak.lastActiveDate : "",
+                    activeDates: updatedStreak?.activeDates ?? [],
+                    calendarMonth: updatedStreak?.calendarMonth ? updatedStreak.calendarMonth : 0,
+                    calendarYear: updatedStreak?.calendarYear ? updatedStreak.calendarYear : 0,
+                    todayStudyNote: "",
+                    id: updatedStreak?.id ? updatedStreak.id : "",
+                })
 
                 toast.success(
                     "🎉 Roadmap generated successfully!"

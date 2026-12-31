@@ -6,6 +6,8 @@ import { cacheLife, updateTag, cacheTag, revalidatePath } from "next/cache";
 import { Resend } from "resend";
 import { NotificationType } from "@/generated/prisma/enums";
 import { isSameDay, subDays } from "date-fns";
+import { getUserStudyRecap } from "./streaks";
+import { StudyRecap } from "../store/notificationStore";
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 
@@ -612,7 +614,7 @@ export async function markNotificationAsRead(notificationId: number) {
 }
 
 
-export async function completeRoadmapTask(taskId: number, user_exam_id: number, userId: string): Promise<{ success: boolean, notifications: string[], weekId?: number, phaseId?: number, weekProgress?: number, phaseProgress?: number }> {
+export async function completeRoadmapTask(taskId: number, user_exam_id: number, userId: string): Promise<{ success: boolean, notifications: string[], weekId?: number, phaseId?: number, weekProgress?: number, phaseProgress?: number, studyRecap?: StudyRecap | null }> {
     if (!taskId) {
         throw new Error("Task ID is required.");
     }
@@ -858,6 +860,14 @@ export async function completeRoadmapTask(taskId: number, user_exam_id: number, 
             console.error("❌ Error updating streak:", streakError);
         }
 
+        let studyRecap: StudyRecap | null = null;
+
+        try {
+            studyRecap = await getUserStudyRecap(userId);
+        } catch (error) {
+            console.error("❌ Error sending notifications:", error);
+        }
+
         updateTag(`roadmap-${user_exam_id}-user-${userId}`); // Invalidate the cache for the specific roadmap
         updateTag(`userExams-${userId}`); // Invalidate the cache for the specific user exam
         updateTag(`userDashboard-${userId}`); // Invalidate the cache for the user's dashboard
@@ -876,6 +886,7 @@ export async function completeRoadmapTask(taskId: number, user_exam_id: number, 
             phaseId,
             weekProgress,
             phaseProgress,
+            studyRecap,
         };
 
     } catch (error) {
@@ -891,7 +902,7 @@ export async function completeMilestone(
     milestoneId: number,
     user_exam_id: number,
     userId: string
-): Promise<{ success: boolean }> {
+): Promise<{ success: boolean, studyRecap?: StudyRecap | null }> {
     try {
         if (!milestoneId || Number.isNaN(milestoneId)) {
             return { success: false };
@@ -927,6 +938,14 @@ export async function completeMilestone(
             console.error("❌ Error updating streak after milestone completion:", streakError);
         }
 
+        let studyRecap: StudyRecap | null = null;
+
+        try {
+            studyRecap = await getUserStudyRecap(userId);
+        } catch (error) {
+            console.error("❌ Error fetching study recap after milestone completion:", error);
+        }
+
         updateTag(`roadmap-${user_exam_id}-user-${userId}`); // Invalidate the cache for the specific milestone
         updateTag(`userExams-${userId}`); // Invalidate the cache for the specific user exam
         updateTag(`userDashboard-${userId}`); // Invalidate the cache for the user's dashboard
@@ -936,7 +955,7 @@ export async function completeMilestone(
         updateTag(`userExam-${user_exam_id}`); // Invalidate the cache for the specific user exam
         updateTag(`profileData-${userId}`); // Invalidate the cache for the user's profile data
 
-        return { success: true };
+        return { success: true, studyRecap };
     } catch (error) {
         console.error("Error completing milestone:", error);
         return { success: false };

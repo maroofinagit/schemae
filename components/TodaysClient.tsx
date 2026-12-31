@@ -243,6 +243,7 @@ export default function TodaysClient({ todaysTasks }: { todaysTasks: any[] }) {
     const [updatingTaskId, setUpdatingTaskId] = useState<number | null>(null);
     const updateLock = useRef(false);
     const isUpdatingTask = updatingTaskId !== null;
+    const { setStreak, setStudyRecap } = useNotificationStore();
 
     const handleCheckboxChange = (taskId: number) => {
         setCheckedTasks((prev) => ({
@@ -259,8 +260,6 @@ export default function TodaysClient({ todaysTasks }: { todaysTasks: any[] }) {
         try {
             setUpdatingTaskId(taskId);
             updateLock.current = true;
-
-
 
             setTasks((prev) =>
                 prev.map((task) =>
@@ -290,6 +289,21 @@ export default function TodaysClient({ todaysTasks }: { todaysTasks: any[] }) {
                     }, (index + 1) * 3000);
                 });
             }
+
+            setStudyRecap((prev) => res.studyRecap ?? prev); // Update studyRecap in the store if provided
+
+            const updatedStreak = res.studyRecap?.streak ?? null;
+
+            setStreak({
+                currentStreak: updatedStreak?.current ?? 0,
+                longestStreak: updatedStreak?.longest ?? 0,
+                lastActiveDate: updatedStreak?.lastActiveDate ? updatedStreak.lastActiveDate : "",
+                activeDates: updatedStreak?.activeDates ?? [],
+                calendarMonth: updatedStreak?.calendarMonth ? updatedStreak.calendarMonth : 0,
+                calendarYear: updatedStreak?.calendarYear ? updatedStreak.calendarYear : 0,
+                todayStudyNote: "",
+                id: updatedStreak?.id ? updatedStreak.id : "",
+            })
 
         } catch (err) {
 
@@ -369,7 +383,7 @@ export default function TodaysClient({ todaysTasks }: { todaysTasks: any[] }) {
 
                         </div>
 
-                        <StreakShare/>
+                        <StreakShare />
                     </div>
 
                     {/* Overview Cards */}
@@ -407,7 +421,7 @@ export default function TodaysClient({ todaysTasks }: { todaysTasks: any[] }) {
                             icon={<CalendarDays className="size-8 text-blue-500" />}
                         />
                     </motion.div>
-                    
+
                     <HorStreak />
 
                     {tasks.length === 0 ? (

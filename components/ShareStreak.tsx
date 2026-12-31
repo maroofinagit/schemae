@@ -16,6 +16,7 @@ import {
 import StreakShareCard from "./StreakShareCard";
 import { useUser } from "@/app/context/userContext";
 import { FaFacebook, FaInstagram, FaWhatsapp, FaX, FaXTwitter } from "react-icons/fa6";
+import { useNotificationStore } from "@/app/store/notificationStore";
 
 export default function StreakShare({
 
@@ -23,7 +24,7 @@ export default function StreakShare({
     const cardRef = useRef<HTMLDivElement>(null);
     const [open, setOpen] = useState(false);
     const [loading, setLoading] = useState(false);
-    const { studyRecap } = useUser();
+    const { studyRecap } = useNotificationStore();
 
     const generateImage = async () => {
         if (!cardRef.current) {

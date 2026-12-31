@@ -9,6 +9,8 @@ import { QuestionSchema, TestAttemptSchema } from "../lib/zodSchema";
 import aimodels from "../types/aimodels";
 import { Prisma } from "@/generated/prisma/client";
 import { updateStreak } from "./action";
+import { getUserStudyRecap } from "./streaks";
+import { StudyRecap } from "../store/notificationStore";
 
 export async function getCachedTests(userExamId: number, userId: string) {
     try {
@@ -1690,6 +1692,13 @@ Return ONLY this JSON array:
             console.error("❌ Error updating streak after test generation:", streakError);
         }
 
+        let studyRecap: StudyRecap | null = null;
+        try {
+            studyRecap = await getUserStudyRecap(test.userExam.user_id);
+        } catch (studyRecapError) {
+            console.error("❌ Error updating study recap after test generation:", studyRecapError);
+        }
+
         // =========================
         // SUCCESS
         // =========================
@@ -1697,6 +1706,7 @@ Return ONLY this JSON array:
         return {
             success: true,
             message: "Questions generated successfully",
+            studyRecap,
         };
 
     } catch (err: any) {
@@ -1921,9 +1931,17 @@ export async function submitTest(
             console.error("❌ Error updating streak after test submission:", streakError);
         }
 
+        let studyRecap: StudyRecap | null = null;
+        try {
+            studyRecap = await getUserStudyRecap(test.userExam.user_id);
+        } catch (studyRecapError) {
+            console.error("❌ Error updating study recap after test submission:", studyRecapError);
+        }
+
         return {
             success: true,
             message: "Test submitted successfully",
+            studyRecap,
         };
     } catch (error) {
         console.error(error);

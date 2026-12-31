@@ -28,6 +28,7 @@ export async function getUserStudyRecap(userId: string) {
 
             streaks: {
                 select: {
+                    id: true,
                     currentStreak: true,
                     longestStreak: true,
                     lastActiveDate: true,
@@ -435,6 +436,7 @@ export async function getUserStudyRecap(userId: string) {
         },
 
         streak: {
+            id: streak?.id ?? null,
             current: streak?.currentStreak ?? 0,
             longest: streak?.longestStreak ?? 0,
             lastActiveDate: streak?.lastActiveDate ?? null,
